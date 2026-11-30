@@ -8,27 +8,30 @@ class TarjetaCancionPlay extends StatelessWidget {
   final bool reproduciendo;
   final bool cargando;
   final VoidCallback onTap;
+  final bool habilitado;
 
   const TarjetaCancionPlay({
     super.key,
     required this.reproduciendo,
     required this.cargando,
     required this.onTap,
+    this.habilitado = true,
   });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        HapticFeedback.lightImpact(); // Feedback háptico estilo Apple
+      onTap: habilitado ? () {
+        HapticFeedback.lightImpact();
         onTap();
-      },
+      } : null,
       child: AnimatedContainer(
         duration: Dur.normal,
         width: 46,
         height: 46,
         decoration: BoxDecoration(
-          gradient: reproduciendo ? AppColors.gradienteDorado : AppColors.gradienteGranate,
+          gradient: !habilitado ? null : (reproduciendo ? AppColors.gradienteDorado : AppColors.gradienteGranate),
+          color: habilitado ? null : Colors.black12,
           borderRadius: Rad.rMd,
           boxShadow: [
             BoxShadow(
@@ -44,8 +47,8 @@ class TarjetaCancionPlay extends StatelessWidget {
                 child: CircularProgressIndicator(color: AppColors.dorado, strokeWidth: 2.5),
               )
             : Icon(
-                reproduciendo ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                color: reproduciendo ? AppColors.granate : AppColors.dorado,
+                !habilitado ? Icons.music_off_rounded : (reproduciendo ? Icons.pause_rounded : Icons.play_arrow_rounded),
+                color: !habilitado ? Colors.black38 : (reproduciendo ? AppColors.granate : AppColors.dorado),
                 size: 28,
               ),
       ),
