@@ -9,6 +9,7 @@ import '../gestion_actualizaciones_screen.dart';
 import '../gestion_categorias_screen.dart';
 import '../gestion_usuarios_screen.dart';
 import '../notificaciones_admin_screen.dart';
+import '../propuestas_admin_screen.dart';
 
 class AdminDashboardScreen extends StatelessWidget {
   final bool isDev;
@@ -69,6 +70,7 @@ class AdminDashboardScreen extends StatelessWidget {
           ),
           
           const SeccionHeader(title: 'Gestión de Contenido', icon: Icons.settings),
+          _OpcionLista(\n            icon: Icons.volunteer_activism,\n            title: 'Colaboraciones y correcciones',\n            subtitle: 'Revisar aportes de audio, letras, partituras y canciones',\n            onTap: () => _nav(context, const PropuestasAdminScreen()),\n          ),
           _OpcionLista(
             icon: Icons.people,
             title: 'Usuarios y Roles',
