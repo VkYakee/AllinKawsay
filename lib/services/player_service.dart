@@ -50,7 +50,7 @@ class PlayerService {
 
   List<Cancion> get cola => List.unmodifiable(_cola);
   int get indiceCola => _indiceCola;
-  bool get puedeAnterior => _cola.take(_indiceCola.clamp(0, _cola.length)).any((c) => c.audioUrl.isNotEmpty);
+  bool get puedeAnterior => _indiceCola > 0 && _cola.take(_indiceCola).any((c) => c.audioUrl.isNotEmpty);
   bool get puedeSiguiente => _indiceCola >= 0 && _cola.skip(_indiceCola + 1).any((c) => c.audioUrl.isNotEmpty);
 
   void establecerCola(List<Cancion> canciones, {Cancion? actual}) {
