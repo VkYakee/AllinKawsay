@@ -52,7 +52,7 @@ class _PropuestaColaboracionScreenState extends State<PropuestaColaboracionScree
     }
     return null;
   }
-\n  bool get _esCorreccion => _tipo == 'correccion_numerofonia' || _tipo == 'correccion_letra' || _tipo == 'aporte_audio';
+  bool get _esCorreccion => _tipo == 'correccion_numerofonia' || _tipo == 'correccion_letra' || _tipo == 'aporte_audio';
   bool get _necesitaImagen => _tipo == 'correccion_numerofonia' || _tipo == 'sugerencia_cancion' || _tipo == 'cancion_inedita';
   bool get _necesitaAudio => _tipo == 'aporte_audio' || _tipo == 'sugerencia_cancion' || _tipo == 'cancion_inedita';
 
