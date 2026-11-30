@@ -47,7 +47,8 @@ class _CancioneroScreenState extends State<CancioneroScreen> {
     super.dispose();
   }
 
-  Future<void> _togglePlay(Cancion c) async {
+  Future<void> _togglePlay(Cancion c, [List<Cancion>? cola]) async {
+    if (cola != null) PlayerService().establecerCola(cola, actual: c);
     final yaSonaba = PlayerService().sonando(c.id);
     await PlayerService().toggle(c);
     if (PlayerService().sonando(c.id) && !yaSonaba) {
@@ -142,7 +143,7 @@ class _CancioneroScreenState extends State<CancioneroScreen> {
               modoIndice: _modoIndice,
               estado: estado,
               onTap: (c) => _abrir(c, filtradas),
-              onTogglePlay: _togglePlay,
+              onTogglePlay: (c) => _togglePlay(c, filtradas),
               onToggleFavorito: (c) => UsuarioService().toggleFavorito(c.id),
             ),
           ),
