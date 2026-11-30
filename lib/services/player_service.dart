@@ -50,8 +50,8 @@ class PlayerService {
 
   List<Cancion> get cola => List.unmodifiable(_cola);
   int get indiceCola => _indiceCola;
-  bool get puedeAnterior => _indiceCola > 0;
-  bool get puedeSiguiente => _indiceCola >= 0 && _indiceCola < _cola.length - 1;
+  bool get puedeAnterior => _cola.take(_indiceCola.clamp(0, _cola.length)).any((c) => c.audioUrl.isNotEmpty);
+  bool get puedeSiguiente => _indiceCola >= 0 && _cola.skip(_indiceCola + 1).any((c) => c.audioUrl.isNotEmpty);
 
   void establecerCola(List<Cancion> canciones, {Cancion? actual}) {
     _cola = List<Cancion>.unmodifiable(canciones);
@@ -118,6 +118,11 @@ class PlayerService {
     );
   }
 
+  Future<void> seleccionar(Cancion c, {bool reproducir = false}) async {
+    if (c.audioUrl.isEmpty) return;
+    await _cargarCancion(c, reproducir: reproducir);
+  }
+
   Future<void> toggle(Cancion c) async {
     if (c.audioUrl.isEmpty) return;
     if (_cancionId == c.id) {
@@ -131,7 +136,7 @@ class PlayerService {
     await _cargarCancion(c);
   }
 
-  Future<void> _cargarCancion(Cancion c) async {
+  Future<void> _cargarCancion(Cancion c, {bool reproducir = true}) async {
     if (c.audioUrl.isEmpty) return;
     try {
       _cancionId = c.id;
@@ -162,13 +167,13 @@ class PlayerService {
         await player.setAudioSource(AudioSource.file(rutaCache, tag: tag));
         await player.setSpeed(1.0);
         await player.setLoopMode(LoopMode.off);
-        await player.play();
+        if (reproducir) { await player.play(); } else { await player.pause(); }
         AudioCacheService().marcarAcceso(c.id);
       } else {
         await player.setAudioSource(AudioSource.uri(Uri.parse(c.audioUrl), tag: tag));
         await player.setSpeed(1.0);
         await player.setLoopMode(LoopMode.off);
-        await player.play();
+        if (reproducir) { await player.play(); } else { await player.pause(); }
         AudioCacheService().descargarEnBackground(c.id, c.audioUrl);
       }
     } catch (e) {
