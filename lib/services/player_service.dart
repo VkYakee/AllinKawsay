@@ -61,7 +61,26 @@ class PlayerService {
 
   Future<void> siguiente() async {
     var indice = _indiceCola + 1;
-    while (indice < _cola.length && _cola[indice].audioUrl.isEmpty) {\n      indice++;\n    }\n    if (indice >= _cola.length) return;\n    _indiceCola = indice;\n    await _cargarCancion(_cola[indice]);\n  }\n\n  Future<void> anterior() async {\n    var indice = _indiceCola - 1;\n    while (indice >= 0 && _cola[indice].audioUrl.isEmpty) {\n      indice--;\n    }\n    if (indice < 0) {\n      await player.seek(Duration.zero);\n      return;\n    }\n    _indiceCola = indice;\n    await _cargarCancion(_cola[indice]);\n  }
+    while (indice < _cola.length && _cola[indice].audioUrl.isEmpty) {
+      indice++;
+    }
+    if (indice >= _cola.length) return;
+    _indiceCola = indice;
+    await _cargarCancion(_cola[indice]);
+  }
+
+  Future<void> anterior() async {
+    var indice = _indiceCola - 1;
+    while (indice >= 0 && _cola[indice].audioUrl.isEmpty) {
+      indice--;
+    }
+    if (indice < 0) {
+      await player.seek(Duration.zero);
+      return;
+    }
+    _indiceCola = indice;
+    await _cargarCancion(_cola[indice]);
+  }
 
   Future<void> seekTo(Duration posicion) async {
     final total = player.duration ?? Duration.zero;
