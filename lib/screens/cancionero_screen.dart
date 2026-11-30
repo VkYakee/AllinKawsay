@@ -55,7 +55,7 @@ class _CancioneroScreenState extends State<CancioneroScreen> {
     }
   }
 
-  void _abrir(Cancion c) => Navigator.push(context, MaterialPageRoute(builder: (_) => CancionDetalleScreen(cancion: c)));
+  void _abrir(Cancion c, List<Cancion> cola) => Navigator.push(context, MaterialPageRoute(builder: (_) => CancionDetalleScreen(cancion: c, cola: cola)));
 
   Future<void> _abrirFiltros(List<Categoria> cats, List<String> tags) async {
     final r = await FiltrosSheet.mostrar(context, actual: _filtros, categorias: cats, tags: tags);
@@ -141,7 +141,7 @@ class _CancioneroScreenState extends State<CancioneroScreen> {
               favoritos: favs,
               modoIndice: _modoIndice,
               estado: estado,
-              onTap: _abrir,
+              onTap: (c) => _abrir(c, filtradas),
               onTogglePlay: _togglePlay,
               onToggleFavorito: (c) => UsuarioService().toggleFavorito(c.id),
             ),
