@@ -66,6 +66,7 @@ class _PropuestaColaboracionScreenState extends State<PropuestaColaboracionScree
   }
 
   Future<void> _subirImagen() async {
+    if (FirebaseAuth.instance.currentUser == null) { _mensaje('Inicia sesión antes de enviar una colaboración.'); return; }
     final file = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 88);
     if (file == null) return;
     setState(() => _subiendoImagen = true);
@@ -82,6 +83,7 @@ class _PropuestaColaboracionScreenState extends State<PropuestaColaboracionScree
   }
 
   Future<void> _subirAudio() async {
+    if (FirebaseAuth.instance.currentUser == null) { _mensaje('Inicia sesión antes de enviar una colaboración.'); return; }
     final file = await FilePicker.platform.pickFiles(type: FileType.audio);
     if (file == null || file.files.single.path == null) return;
     setState(() => _subiendoAudio = true);
