@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import '../../design/design.dart';
 import '../../models/cancion.dart';
+import '../../services/player_service.dart';
 import '../../theme/colors.dart';
 
 class CancionHero extends StatelessWidget {
@@ -109,8 +110,73 @@ class CancionHero extends StatelessWidget {
               ),
             ),
           ),
+          if (cancion.audioUrl.isNotEmpty) ...[
+            const SizedBox(height: Sp.sm),
+            _ControlesProgresoAudio(cancionId: cancion.id),
+          ],
         ],
       ),
+    );
+  }
+}
+
+class _ControlesProgresoAudio extends StatelessWidget {
+  final String cancionId;
+  const _ControlesProgresoAudio({required this.cancionId});
+
+  String _tiempo(Duration d) {
+    final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '${d.inHours > 0 ? '${d.inHours}:' : ''}$m:$s';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final service = PlayerService();
+    return ValueListenableBuilder<EstadoPlayer>(
+      valueListenable: service.estado,
+      builder: (context, estado, _) {
+        if (estado.cancionId != cancionId) return const SizedBox.shrink();
+        return StreamBuilder<Duration>(
+          stream: service.player.positionStream,
+          initialData: service.player.position,
+          builder: (context, snap) {
+            final pos = snap.data ?? Duration.zero;
+            final total = service.player.duration ?? Duration.zero;
+            final max = total.inMilliseconds > 0 ? total.inMilliseconds.toDouble() : 1.0;
+            final value = pos.inMilliseconds.clamp(0, max.toInt()).toDouble();
+            return Column(children: [
+              Row(children: [
+                IconButton(
+                  tooltip: 'Retroceder 10 segundos',
+                  icon: const Icon(Icons.replay_10_rounded),
+                  color: AppColors.granate,
+                  onPressed: () => service.saltar(const Duration(seconds: -10)),
+                ),
+                Expanded(child: Slider(
+                  min: 0, max: max, value: value,
+                  activeColor: AppColors.granate,
+                  inactiveColor: AppColors.granate.withOpacity(0.15),
+                  onChanged: total == Duration.zero ? null : (v) => service.seekTo(Duration(milliseconds: v.round())),
+                )),
+                IconButton(
+                  tooltip: 'Avanzar 10 segundos',
+                  icon: const Icon(Icons.forward_10_rounded),
+                  color: AppColors.granate,
+                  onPressed: () => service.saltar(const Duration(seconds: 10)),
+                ),
+              ]),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Sp.sm),
+                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                  Text(_tiempo(pos), style: AppType.captionXs),
+                  Text(_tiempo(total), style: AppType.captionXs),
+                ]),
+              ),
+            ]);
+          },
+        );
+      },
     );
   }
 }
