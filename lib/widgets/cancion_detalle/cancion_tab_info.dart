@@ -4,7 +4,7 @@ import '../../design/design.dart';
 import '../../models/cancion.dart';
 import '../../models/usuario.dart';
 import '../../theme/colors.dart';
-import '../cancion/nota_personal_card.dart';
+import '../../screens/propuesta_colaboracion_screen.dart';
 
 class CancionTabInfo extends StatelessWidget {
   final Cancion cancion;
