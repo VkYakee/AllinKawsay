@@ -42,9 +42,19 @@ class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
     final actual = _indiceCola >= 0 ? _indiceCola : widget.cola.indexWhere((x) => x.id == _cancionActual.id);
     final nuevo = actual + direccion;
     if (nuevo < 0 || nuevo >= widget.cola.length) return;
-    final estabaReproduciendo = _player.sonando(_cancionActual.id);
+    final cancionAnterior = _cancionActual;
+    final estabaReproduciendo = _player.sonando(cancionAnterior.id);
+    final estabaCargada = _player.cancionActualId == cancionAnterior.id;
     setState(() => _indiceCola = nuevo);
-    if (estabaReproduciendo) await _player.toggle(_cancionActual);
+    _player.establecerCola(widget.cola, actual: _cancionActual);
+    if (estabaCargada) {
+      if (_cancionActual.audioUrl.isEmpty) {
+        await _player.detener();
+        _player.establecerCola(widget.cola, actual: _cancionActual);
+      } else {
+        await _player.seleccionar(_cancionActual, reproducir: estabaReproduciendo);
+      }
+    }
   }
 
   @override
@@ -52,10 +62,11 @@ class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
     super.initState();
     _indiceCola = widget.cola.indexWhere((x) => x.id == widget.cancion.id);
     _player.establecerCola(widget.cola, actual: widget.cancion);
+    _player.estado.addListener(_sincronizarCancion);
     _cargarUsuario();
   }
 
-  Future<void> _cargarUsuario() async {
+  void _sincronizarCancion() {\n    final id = _player.estado.value.cancionId;\n    if (id == null || !mounted || widget.cola.isEmpty) return;\n    final indice = widget.cola.indexWhere((c) => c.id == id);\n    if (indice >= 0 && indice != _indiceCola) setState(() => _indiceCola = indice);\n  }\n\n  @override\n  void dispose() {\n    _player.estado.removeListener(_sincronizarCancion);\n    super.dispose();\n  }\n\n  Future<void> _cargarUsuario() async {
     final u = await UsuarioService().miUsuarioActual();
     if (mounted) setState(() => _usuario = u);
   }
