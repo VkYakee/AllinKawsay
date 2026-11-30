@@ -156,8 +156,15 @@ class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
           final cargando = sonando && estado.cargando;
 
           return Scaffold(
-            body: NestedScrollView(
-              headerSliverBuilder: (context, innerBoxIsScrolled) {
+            body: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onHorizontalDragEnd: (details) {
+                final velocity = details.primaryVelocity ?? 0;
+                if (velocity < -250) _cambiarCancion(1);
+                if (velocity > 250) _cambiarCancion(-1);
+              },
+              child: NestedScrollView(
+              headerSliver: (context, innerBoxIsScrolled) {
                 return [
                   SliverAppBar(
                     backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -247,10 +254,12 @@ class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
                 ];
               },
               body: TabBarView(
+                physics: const NeverScrollableScrollPhysics(),
                 children: [
                   CancionTabLetra(cancion: c),
                   CancionTabInfo(cancion: c),
                 ],
+              ),
               ),
             ),
           );
