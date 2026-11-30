@@ -3,7 +3,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import '../design/design.dart';
 import '../models/cancion.dart';
 import '../services/cancion_service.dart';
 import '../services/colaboracion_service.dart';
@@ -154,6 +153,10 @@ class _PropuestaColaboracionScreenState extends State<PropuestaColaboracionScree
               groupValue: _tipo,
               onChanged: (v) => setState(() {
                 _tipo = v;
+                _titulo.clear();
+                _autor.clear();
+                _letra.clear();
+                _descripcion.clear();
                 _cancionId = null;
                 _letraActual = '';
                 _imagenUrl = null;
