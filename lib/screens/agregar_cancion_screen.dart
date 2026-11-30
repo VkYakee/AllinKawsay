@@ -23,7 +23,14 @@ import 'grabar_setlist_screen.dart';
 
 class AgregarCancionScreen extends StatefulWidget {
   final Cancion? cancion;
-  const AgregarCancionScreen({super.key, this.cancion});
+  final Cancion? borrador;
+  final String? referenciaNumerofoniaUrl;
+  const AgregarCancionScreen({
+    super.key,
+    this.cancion,
+    this.borrador,
+    this.referenciaNumerofoniaUrl,
+  });
 
   @override
   State<AgregarCancionScreen> createState() => _AgregarCancionScreenState();
@@ -59,8 +66,9 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
     CategoriaService().listar().listen((lista) {
       if (mounted) setState(() { _categorias = lista; _cargandoCategorias = false; });
     });
-    if (widget.cancion != null) {
-      final c = widget.cancion!;
+    final inicial = widget.cancion ?? widget.borrador;
+    if (inicial != null) {
+      final c = inicial;
       _tituloCtrl.text = c.titulo;
       _autorCtrl.text = c.autor;
       _ritmoCtrl.text = c.ritmo;
