@@ -148,8 +148,9 @@ class PropuestasAdminScreen extends StatelessWidget {
             itemCount: items.length,
             itemBuilder: (context, i) {
               final p = items[i];
-              return AppCard(
-                margin: const EdgeInsets.only(bottom: Sp.md),
+              return Padding(
+                padding: const EdgeInsets.only(bottom: Sp.md),
+                child: AppCard(
                 padding: const EdgeInsets.all(Sp.md),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(_nombreTipo(p.tipo), style: AppType.subtitle),
@@ -168,7 +169,7 @@ class PropuestasAdminScreen extends StatelessWidget {
                     TextButton(onPressed: () => _rechazar(context, p), child: const Text('Rechazar')),
                   ]),
                 ]),
-              );
+              ));
             },
           );
         },
