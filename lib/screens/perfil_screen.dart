@@ -17,6 +17,7 @@ import '../widgets/perfil/perfil_stats.dart';
 import '../widgets/social_buttons.dart';
 import 'admin/admin_dashboard_screen.dart';
 import 'compartir_app_screen.dart';
+import 'creditos_screen.dart';
 
 class PerfilScreen extends StatefulWidget {
   final String nombreUsuario;
@@ -73,6 +74,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
     if (ok == true && ctrl.text.trim().isNotEmpty) {
       await UsuarioService().actualizarNombre(u.uid, ctrl.text.trim());
     }
+    ctrl.dispose();
   }
 
   @override
@@ -121,6 +123,15 @@ class _PerfilScreenState extends State<PerfilScreen> {
                   context,
                   MaterialPageRoute(
                       builder: (_) => const CompartirAppScreen()),
+                ),
+              ),
+              PerfilMenuItem(
+                icono: Icons.volunteer_activism_outlined,
+                titulo: 'Créditos',
+                subtitulo: 'Agrupaciones y colaboradores de Allin Kawsay',
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const CreditosScreen()),
                 ),
               ),
               PerfilMenuItem(
