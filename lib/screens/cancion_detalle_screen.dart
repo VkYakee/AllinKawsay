@@ -66,7 +66,20 @@ class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
     _cargarUsuario();
   }
 
-  void _sincronizarCancion() {\n    final id = _player.estado.value.cancionId;\n    if (id == null || !mounted || widget.cola.isEmpty) return;\n    final indice = widget.cola.indexWhere((c) => c.id == id);\n    if (indice >= 0 && indice != _indiceCola) setState(() => _indiceCola = indice);\n  }\n\n  @override\n  void dispose() {\n    _player.estado.removeListener(_sincronizarCancion);\n    super.dispose();\n  }\n\n  Future<void> _cargarUsuario() async {
+  void _sincronizarCancion() {
+    final id = _player.estado.value.cancionId;
+    if (id == null || !mounted || widget.cola.isEmpty) return;
+    final indice = widget.cola.indexWhere((c) => c.id == id);
+    if (indice >= 0 && indice != _indiceCola) setState(() => _indiceCola = indice);
+  }
+
+  @override
+  void dispose() {
+    _player.estado.removeListener(_sincronizarCancion);
+    super.dispose();
+  }
+
+  Future<void> _cargarUsuario() async {
     final u = await UsuarioService().miUsuarioActual();
     if (mounted) setState(() => _usuario = u);
   }
