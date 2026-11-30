@@ -40,7 +40,7 @@ class _PropuestaColaboracionScreenState extends State<PropuestaColaboracionScree
   bool _subiendoAudio = false;
   bool _enviando = false;
 
-  bool get _esCorreccion => _tipo == 'correccion_numerofonia' || _tipo == 'correccion_letra' || _tipo == 'aporte_audio';
+  (String, String, IconData, String)? get _tipoSeleccionado {\n    for (final item in _tipos) { if (item.$1 == _tipo) return item; }\n    return null;\n  }\n\n  Cancion? _buscarCancion(List<Cancion> canciones, String? id) {\n    for (final c in canciones) { if (c.id == id) return c; }\n    return null;\n  }\n\n  bool get _esCorreccion => _tipo == 'correccion_numerofonia' || _tipo == 'correccion_letra' || _tipo == 'aporte_audio';
   bool get _necesitaImagen => _tipo == 'correccion_numerofonia' || _tipo == 'sugerencia_cancion' || _tipo == 'cancion_inedita';
   bool get _necesitaAudio => _tipo == 'aporte_audio' || _tipo == 'sugerencia_cancion' || _tipo == 'cancion_inedita';
 
@@ -126,7 +126,7 @@ class _PropuestaColaboracionScreenState extends State<PropuestaColaboracionScree
 
   @override
   Widget build(BuildContext context) {
-    final tipoActual = _tipos.where((e) => e.$1 == _tipo).firstOrNull;
+    final tipoActual = _tipoSeleccionado;
     return Scaffold(
       appBar: AppBar(title: const Text('Colaborar con el cancionero')),
       body: ListView(
@@ -167,7 +167,7 @@ class _PropuestaColaboracionScreenState extends State<PropuestaColaboracionScree
                     decoration: const InputDecoration(labelText: 'Canción del cancionero'),
                     items: songs.map((c) => DropdownMenuItem(value: c.id, child: Text(c.titulo, overflow: TextOverflow.ellipsis))).toList(),
                     onChanged: (id) {
-                      final c = songs.where((x) => x.id == id).firstOrNull;
+                      final c = _buscarCancion(songs, id);
                       setState(() {
                         _cancionId = id;
                         _letraActual = c?.letras.map((l) => l.texto).join('\n\n') ?? '';
