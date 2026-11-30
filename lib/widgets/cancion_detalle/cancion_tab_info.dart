@@ -2,18 +2,14 @@
 import 'package:flutter/material.dart';
 import '../../design/design.dart';
 import '../../models/cancion.dart';
-import '../../models/usuario.dart';
 import '../../theme/colors.dart';
 import '../../screens/propuesta_colaboracion_screen.dart';
 
 class CancionTabInfo extends StatelessWidget {
   final Cancion cancion;
-  final Usuario? usuario;
-
   const CancionTabInfo({
     super.key,
     required this.cancion,
-    required this.usuario,
   });
 
   @override
