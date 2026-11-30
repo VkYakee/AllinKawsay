@@ -156,6 +156,20 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
             ),
             const SizedBox(height: Sp.md),
             
+            if (widget.referenciaNumerofoniaUrl != null && widget.referenciaNumerofoniaUrl!.isNotEmpty) ...[
+              AppCard(
+                padding: const EdgeInsets.all(Sp.md),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const SeccionHeader(title: 'Referencia enviada por el colaborador', icon: Icons.image_search, padding: EdgeInsets.zero),
+                  const SizedBox(height: Sp.sm),
+                  ClipRRect(borderRadius: Rad.rMd, child: Image.network(widget.referenciaNumerofoniaUrl!, fit: BoxFit.contain)),
+                  const SizedBox(height: Sp.xs),
+                  Text('Usa esta imagen como referencia para reconstruir la numerofonía en el editor siguiente.', style: AppType.captionXs),
+                ]),
+              ),
+              const SizedBox(height: Sp.md),
+            ],
+
             // Editor de Numerofonía
             AppCard(
               padding: const EdgeInsets.all(Sp.lg),
