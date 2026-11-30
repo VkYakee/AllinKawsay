@@ -43,6 +43,7 @@ class TarjetaCancion extends StatelessWidget {
               reproduciendo: sonando && estado.playing,
               cargando: sonando && estado.cargando,
               onTap: onTogglePlay,
+              habilitado: cancion.audioUrl.isNotEmpty,
             ),
             const SizedBox(width: Sp.md),
             Expanded(
@@ -65,7 +66,7 @@ class TarjetaCancion extends StatelessWidget {
                   const SizedBox(height: Sp.sm),
                   Row(
                     children: [
-                      if (cancion.tieneNumerofonia) ...[
+                      if (cancion.audioUrl.isEmpty) ...[\n                        const AppBadge(label: 'Sin Audio Aún', icon: Icons.music_off, variant: AppBadgeVariant.neutral),\n                        const SizedBox(width: 4),\n                      ],\n                      if (cancion.tieneNumerofonia) ...[
                         const AppBadge(label: 'Partitura', icon: Icons.grid_on, variant: AppBadgeVariant.gold),
                         const SizedBox(width: 4),
                       ],
