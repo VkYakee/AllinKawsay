@@ -239,7 +239,6 @@ class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
                         tabs: const [
                           Tab(text: 'LETRA'),
                           Tab(text: 'INFO'),
-                          Tab(text: 'COMENTARIOS'),
                         ],
                       ),
                       Theme.of(context).scaffoldBackgroundColor,
