@@ -112,7 +112,9 @@ class _PropuestaColaboracionScreenState extends State<PropuestaColaboracionScree
 
     setState(() => _enviando = true);
     try {
-      final canciones = _esCorreccion ? await CancionService().listar().first : <Cancion>[];\n      final cancion = _buscarCancion(canciones, _cancionId);\n      await ColaboracionService().enviar(
+      final canciones = _esCorreccion ? await CancionService().listar().first : <Cancion>[];
+      final cancion = _buscarCancion(canciones, _cancionId);
+      await ColaboracionService().enviar(
         tipo: _tipo!,
         cancionId: _cancionId ?? '',
         cancionTitulo: cancion?.titulo ?? '',
