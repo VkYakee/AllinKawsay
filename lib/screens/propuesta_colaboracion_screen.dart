@@ -40,7 +40,20 @@ class _PropuestaColaboracionScreenState extends State<PropuestaColaboracionScree
   bool _subiendoAudio = false;
   bool _enviando = false;
 
-  (String, String, IconData, String)? get _tipoSeleccionado {\n    for (final item in _tipos) {\n      if (item.$1 == _tipo) return item;\n    }\n    return null;\n  }\n\n  Cancion? _buscarCancion(List<Cancion> canciones, String? id) {\n    for (final c in canciones) {\n      if (c.id == id) return c;\n    }\n    return null;\n  }\n\n  bool get _esCorreccion => _tipo == 'correccion_numerofonia' || _tipo == 'correccion_letra' || _tipo == 'aporte_audio';
+  (String, String, IconData, String)? get _tipoSeleccionado {
+    for (final item in _tipos) {
+      if (item.$1 == _tipo) return item;
+    }
+    return null;
+  }
+
+  Cancion? _buscarCancion(List<Cancion> canciones, String? id) {
+    for (final c in canciones) {
+      if (c.id == id) return c;
+    }
+    return null;
+  }
+\n  bool get _esCorreccion => _tipo == 'correccion_numerofonia' || _tipo == 'correccion_letra' || _tipo == 'aporte_audio';
   bool get _necesitaImagen => _tipo == 'correccion_numerofonia' || _tipo == 'sugerencia_cancion' || _tipo == 'cancion_inedita';
   bool get _necesitaAudio => _tipo == 'aporte_audio' || _tipo == 'sugerencia_cancion' || _tipo == 'cancion_inedita';
 
