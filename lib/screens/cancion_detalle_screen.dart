@@ -22,7 +22,8 @@ import 'presentacion_screen.dart';
 
 class CancionDetalleScreen extends StatefulWidget {
   final Cancion cancion;
-  const CancionDetalleScreen({super.key, required this.cancion});
+  final List<Cancion> cola;
+  const CancionDetalleScreen({super.key, required this.cancion, this.cola = const []});
 
   @override
   State<CancionDetalleScreen> createState() => _CancionDetalleScreenState();
@@ -31,10 +32,27 @@ class CancionDetalleScreen extends StatefulWidget {
 class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
   final _player = PlayerService();
   Usuario? _usuario;
+  int _indiceCola = -1;
+
+  Cancion get _cancionActual => _indiceCola >= 0 && _indiceCola < widget.cola.length
+      ? widget.cola[_indiceCola]
+      : _cancionActual;
+
+  Future<void> _cambiarCancion(int direccion) async {
+    if (widget.cola.isEmpty) return;
+    final actual = _indiceCola >= 0 ? _indiceCola : widget.cola.indexWhere((x) => x.id == widget.cancion.id);
+    final nuevo = actual + direccion;
+    if (nuevo < 0 || nuevo >= widget.cola.length) return;
+    final estabaReproduciendo = _player.sonando(_cancionActual.id);
+    setState(() => _indiceCola = nuevo);
+    if (estabaReproduciendo) await _player.toggle(_cancionActual);
+  }
 
   @override
   void initState() {
     super.initState();
+    _indiceCola = widget.cola.indexWhere((x) => x.id == widget.cancion.id);
+    _player.establecerCola(widget.cola, actual: widget.cancion);
     _cargarUsuario();
   }
 
@@ -154,22 +172,40 @@ class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
                     ],
                   ),
                   SliverToBoxAdapter(
-                    child: CancionHero(
-                      cancion: c,
-                      esFavorito: esFavorito,
-                      reproduciendo: reproduciendo,
-                      cargando: cargando,
-                      onToggleFavorito: () async {
-                        await UsuarioService().toggleFavorito(c.id);
-                        await _cargarUsuario();
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onHorizontalDragEnd: (details) {
+                        final velocity = details.primaryVelocity ?? 0;
+                        if (velocity < -250) _cambiarCancion(1);
+                        if (velocity > 250) _cambiarCancion(-1);
                       },
-                      onTogglePlay: _togglePlay,
-                      onPracticar: () {
-                        Navigator.push(context, MaterialPageRoute(builder: (_) => ModoEnsayoScreen(cancion: c)));
-                      },
+                      child: Column(children: [
+                        CancionHero(
+                          cancion: c,
+                          esFavorito: esFavorito,
+                          reproduciendo: reproduciendo,
+                          cargando: cargando,
+                          onToggleFavorito: () async {
+                            await UsuarioService().toggleFavorito(c.id);
+                            await _cargarUsuario();
+                          },
+                          onTogglePlay: _togglePlay,
+                          onPracticar: () {
+                            Navigator.push(context, MaterialPageRoute(builder: (_) => ModoEnsayoScreen(cancion: c)));
+                          },
+                        ),
+                        CancionPartituraFija(cancion: c),
+                        if (widget.cola.length > 1)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: Sp.sm),
+                            child: Text(
+                              '${_indiceCola + 1} de ${widget.cola.length} · Desliza para cambiar de canción',
+                              style: AppType.captionXs.copyWith(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.45)),
+                            ),
+                          ),
+                      ]),
                     ),
                   ),
-                  SliverToBoxAdapter(child: CancionPartituraFija(cancion: c)),
                   SliverPersistentHeader(
                     pinned: true,
                     delegate: _TabBarDelegate(
