@@ -20,7 +20,7 @@ class CreditosScreen extends StatelessWidget {
 
       final archivos = contenido.keys
           .where((ruta) => ruta.startsWith(_directorioLogos))
-          .where((ruta) => RegExp(r'\.(png|jpe?g|webp|gif|svg)$', caseSensitive: false).hasMatch(ruta))
+          .where((ruta) => RegExp(r'\.(png|jpe?g|webp|gif)$', caseSensitive: false).hasMatch(ruta))
           .where((ruta) => !ruta.endsWith('/'))
           .toList()
         ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
