@@ -164,7 +164,7 @@ class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
                 if (velocity > 250) _cambiarCancion(-1);
               },
               child: NestedScrollView(
-              headerSliver: (context, innerBoxIsScrolled) {
+              headerSliverBuilder: (context, innerBoxIsScrolled) {
                 return [
                   SliverAppBar(
                     backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -259,6 +259,7 @@ class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
                   CancionTabLetra(cancion: c),
                   CancionTabInfo(cancion: c),
                 ],
+              ),
               ),
               ),
             ),
