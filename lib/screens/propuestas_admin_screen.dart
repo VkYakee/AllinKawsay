@@ -51,7 +51,7 @@ class PropuestasAdminScreen extends StatelessWidget {
           audioUrl: p.audioUrl,
           descripcion: p.descripcion,
           tags: const [],
-          creadoPor: '',
+          creadoPor: p.usuarioId,
           creadorNombre: p.usuarioNombre,
         );
         final guardado = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => AgregarCancionScreen(borrador: borrador)));
