@@ -45,6 +45,43 @@ class PlayerService {
   Duration? _puntoA;
   Duration? _puntoB;
   bool _seekingLoop = false;
+  List<Cancion> _cola = const [];
+  int _indiceCola = -1;
+
+  List<Cancion> get cola => List.unmodifiable(_cola);
+  int get indiceCola => _indiceCola;
+  bool get puedeAnterior => _indiceCola > 0;
+  bool get puedeSiguiente => _indiceCola >= 0 && _indiceCola < _cola.length - 1;
+
+  void establecerCola(List<Cancion> canciones, {Cancion? actual}) {
+    _cola = List<Cancion>.unmodifiable(canciones);
+    final id = actual?.id ?? _cancionId;
+    _indiceCola = id == null ? -1 : _cola.indexWhere((c) => c.id == id);
+  }
+
+  Future<void> siguiente() async {
+    if (!puedeSiguiente) return;
+    final siguiente = _cola[_indiceCola + 1];
+    _indiceCola++;
+    await _cargarCancion(siguiente);
+  }
+
+  Future<void> anterior() async {
+    if (_indiceCola <= 0) {
+      await player.seek(Duration.zero);
+      return;
+    }
+    final anterior = _cola[_indiceCola - 1];
+    _indiceCola--;
+    await _cargarCancion(anterior);
+  }
+
+  Future<void> seekTo(Duration posicion) async {
+    final total = player.duration ?? Duration.zero;
+    var destino = posicion < Duration.zero ? Duration.zero : posicion;
+    if (total > Duration.zero && destino > total) destino = total;
+    await player.seek(destino);
+  }
 
   PlayerService._() {
     player.playerStateStream.listen((s) {
