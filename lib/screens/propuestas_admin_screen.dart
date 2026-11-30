@@ -75,7 +75,7 @@ class PropuestasAdminScreen extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Rechazar colaboración'),
-        content: const Text('Se eliminará la propuesta y sus referencias de la base de datos. ¿Continuar?'),
+        content: const Text('Se eliminará la propuesta de Firestore. Los archivos subidos a Cloudinary requieren una función segura del servidor para borrarse físicamente; esta versión aún no puede eliminarlos del almacenamiento. ¿Continuar?'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Rechazar')),
@@ -85,7 +85,7 @@ class PropuestasAdminScreen extends StatelessWidget {
     if (ok != true) return;
     try {
       await ColaboracionService().rechazarYEliminar(p);
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Propuesta eliminada.')));
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Propuesta eliminada de la base de datos.')));
     } catch (e) {
       if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('No se pudo rechazar: $e')));
     }
