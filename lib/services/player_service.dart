@@ -226,6 +226,8 @@ class PlayerService {
     _velocidad = 1.0;
     _puntoA = null;
     _puntoB = null;
+    _cola = const [];
+    _indiceCola = -1;
     _notificar();
   }
 
