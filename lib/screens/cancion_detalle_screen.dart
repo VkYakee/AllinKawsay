@@ -12,7 +12,6 @@ import '../services/usuario_service.dart';
 import '../theme/colors.dart';
 import '../widgets/cancion_detalle/cancion_hero.dart';
 import '../widgets/cancion_detalle/cancion_partitura_fija.dart';
-import '../widgets/cancion_detalle/cancion_tab_comentarios.dart';
 import '../widgets/cancion_detalle/cancion_tab_info.dart';
 import '../widgets/cancion_detalle/cancion_tab_letra.dart';
 import 'agregar_cancion_screen.dart';
@@ -122,10 +121,9 @@ class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
     final c = _cancionActual;
     final esFavorito = _usuario?.esFavorito(c.id) ?? false;
     final esAdmin = _usuario?.esAdmin ?? false;
-    final puedeComentar = _usuario?.puedeComentar ?? false;
 
     return DefaultTabController(
-      length: 3,
+      length: 2,
       child: ValueListenableBuilder<EstadoPlayer>(
         valueListenable: _player.estado,
         builder: (context, estado, _) {
@@ -229,7 +227,6 @@ class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
                 children: [
                   CancionTabLetra(cancion: c),
                   CancionTabInfo(cancion: c, usuario: _usuario),
-                  CancionTabComentarios(cancion: c, puedeComentar: puedeComentar),
                 ],
               ),
             ),
