@@ -36,11 +36,11 @@ class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
 
   Cancion get _cancionActual => _indiceCola >= 0 && _indiceCola < widget.cola.length
       ? widget.cola[_indiceCola]
-      : _cancionActual;
+      : widget.cancion;
 
   Future<void> _cambiarCancion(int direccion) async {
     if (widget.cola.isEmpty) return;
-    final actual = _indiceCola >= 0 ? _indiceCola : widget.cola.indexWhere((x) => x.id == widget.cancion.id);
+    final actual = _indiceCola >= 0 ? _indiceCola : widget.cola.indexWhere((x) => x.id == _cancionActual.id);
     final nuevo = actual + direccion;
     if (nuevo < 0 || nuevo >= widget.cola.length) return;
     final estabaReproduciendo = _player.sonando(_cancionActual.id);
@@ -62,15 +62,15 @@ class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
   }
 
   Future<void> _togglePlay() async {
-    final yaSonaba = _player.sonando(widget.cancion.id);
-    await _player.toggle(widget.cancion);
-    if (_player.sonando(widget.cancion.id) && !yaSonaba) {
-      await ReproduccionService.contarUnaVez(widget.cancion.id);
+    final yaSonaba = _player.sonando(_cancionActual.id);
+    await _player.toggle(_cancionActual);
+    if (_player.sonando(_cancionActual.id) && !yaSonaba) {
+      await ReproduccionService.contarUnaVez(_cancionActual.id);
     }
   }
 
   Future<void> _compartir() async {
-    final c = widget.cancion;
+    final c = _cancionActual;
     final sb = StringBuffer();
     sb.writeln('🎵 *${c.titulo}*');
     if (c.autor.isNotEmpty) sb.writeln('✍️ Autor: ${c.autor}');
@@ -84,14 +84,14 @@ class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
   }
 
   Future<void> _borrarCache() async {
-    await AudioCacheService().borrar(widget.cancion.id);
+    await AudioCacheService().borrar(_cancionActual.id);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Caché borrado')));
     }
   }
 
   void _editar() async {
-    final res = await Navigator.push(context, MaterialPageRoute(builder: (_) => AgregarCancionScreen(cancion: widget.cancion)));
+    final res = await Navigator.push(context, MaterialPageRoute(builder: (_) => AgregarCancionScreen(cancion: _cancionActual)));
     if (res == true && mounted) Navigator.pop(context); // Si se editó, cerramos el detalle para actualizar
   }
 
@@ -100,7 +100,7 @@ class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
       context: context,
       builder: (_) => AlertDialog(
         title: const Text('Eliminar canción'),
-        content: Text('¿Eliminar "${widget.cancion.titulo}"?'),
+        content: Text('¿Eliminar "${_cancionActual.titulo}"?'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
           TextButton(
@@ -112,14 +112,14 @@ class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
       ),
     );
     if (ok == true) {
-      await CancionService().eliminar(widget.cancion.id);
+      await CancionService().eliminar(_cancionActual.id);
       if (mounted) Navigator.pop(context); // Volvemos a la lista
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final c = widget.cancion;
+    final c = _cancionActual;
     final esFavorito = _usuario?.esFavorito(c.id) ?? false;
     final esAdmin = _usuario?.esAdmin ?? false;
     final puedeComentar = _usuario?.puedeComentar ?? false;
