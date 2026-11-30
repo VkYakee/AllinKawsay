@@ -254,7 +254,6 @@ class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
               ),
               ),
               ),
-            ),
           );
         },
       ),
