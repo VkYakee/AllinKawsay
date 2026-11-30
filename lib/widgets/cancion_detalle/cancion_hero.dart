@@ -93,16 +93,18 @@ class CancionHero extends StatelessWidget {
             width: double.infinity,
             height: 56,
             child: FilledButton.icon(
-              onPressed: onTogglePlay,
-              icon: cargando
+              onPressed: cancion.audioUrl.isEmpty ? null : onTogglePlay,
+              icon: cancion.audioUrl.isEmpty
+                  ? const Icon(Icons.music_off_rounded, size: 24)
+                  : cargando
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: AppColors.dorado, strokeWidth: 2))
                   : Icon(reproduciendo ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 28),
               label: Text(
-                reproduciendo ? 'PAUSAR AUDIO' : 'ESCUCHAR AUDIO',
+                cancion.audioUrl.isEmpty ? 'SIN AUDIO AÚN' : (reproduciendo ? 'PAUSAR AUDIO' : 'ESCUCHAR AUDIO'),
                 style: AppType.label.copyWith(fontSize: 14, letterSpacing: 1.2),
               ),
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.granate,
+                backgroundColor: cancion.audioUrl.isEmpty ? AppColors.granate.withOpacity(0.45) : AppColors.granate,
                 foregroundColor: AppColors.dorado,
                 shape: RoundedRectangleBorder(borderRadius: Rad.rPill),
                 elevation: 4,
