@@ -114,16 +114,25 @@ class PlayerService {
 
   Future<void> toggle(Cancion c) async {
     if (c.audioUrl.isEmpty) return;
-
     if (_cancionId == c.id) {
-      if (_playing) await player.pause(); else await player.play();
+      if (_playing) {
+        await player.pause();
+      } else {
+        await player.play();
+      }
       return;
     }
+    await _cargarCancion(c);
+  }
 
+  Future<void> _cargarCancion(Cancion c) async {
+    if (c.audioUrl.isEmpty) return;
     try {
       _cancionId = c.id;
       _cancionTitulo = c.titulo;
       _cargando = true;
+      final indice = _cola.indexWhere((item) => item.id == c.id);
+      if (indice >= 0) _indiceCola = indice;
       _notificar();
 
       _velocidad = 1.0;
@@ -131,11 +140,9 @@ class PlayerService {
       _puntoB = null;
       _bucle = false;
 
-      // 🚀 NOTIFICACIÓN PREMIUM: Usa la foto de la canción o el logo de la app
-      final artUri = c.imagenUrl.isNotEmpty 
-          ? Uri.parse(c.imagenUrl) 
-          : Uri.parse('https://raw.githubusercontent.com/VkYakee/AllinKawsay/main/assets/logo.png'); // Fallback al logo de GitHub
-
+      final artUri = c.imagenUrl.isNotEmpty
+          ? Uri.parse(c.imagenUrl)
+          : Uri.parse('https://raw.githubusercontent.com/VkYakee/AllinKawsay/main/assets/logo.png');
       final tag = MediaItem(
         id: c.id,
         album: 'Allin Kawsay',
@@ -145,7 +152,6 @@ class PlayerService {
       );
 
       final rutaCache = await AudioCacheService().rutaDe(c.id);
-
       if (rutaCache != null) {
         await player.setAudioSource(AudioSource.file(rutaCache, tag: tag));
         await player.setSpeed(1.0);
@@ -160,7 +166,7 @@ class PlayerService {
         AudioCacheService().descargarEnBackground(c.id, c.audioUrl);
       }
     } catch (e) {
-      debugPrint('⚠️ Error al reproducir: $e');
+      debugPrint('Error al reproducir: $e');
       _cancionId = null;
       _cancionTitulo = null;
       _cargando = false;
