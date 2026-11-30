@@ -201,14 +201,7 @@ class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
                     ],
                   ),
                   SliverToBoxAdapter(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onHorizontalDragEnd: (details) {
-                        final velocity = details.primaryVelocity ?? 0;
-                        if (velocity < -250) _cambiarCancion(1);
-                        if (velocity > 250) _cambiarCancion(-1);
-                      },
-                      child: Column(children: [
+                    child: Column(children: [
                         CancionHero(
                           cancion: c,
                           esFavorito: esFavorito,
@@ -233,7 +226,6 @@ class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
                             ),
                           ),
                       ]),
-                    ),
                   ),
                   SliverPersistentHeader(
                     pinned: true,
