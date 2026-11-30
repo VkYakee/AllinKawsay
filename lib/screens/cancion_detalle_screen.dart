@@ -226,7 +226,7 @@ class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
               body: TabBarView(
                 children: [
                   CancionTabLetra(cancion: c),
-                  CancionTabInfo(cancion: c, usuario: _usuario),
+                  CancionTabInfo(cancion: c),
                 ],
               ),
             ),
