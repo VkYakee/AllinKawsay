@@ -28,7 +28,7 @@ class PropuestasAdminScreen extends StatelessWidget {
         for (final c in canciones) { if (c.id == p.cancionId) { actual = c; break; } }
         final seleccionada = actual;
         if (seleccionada == null) throw Exception('La canción original ya no existe.');
-        final guardado = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => AgregarCancionScreen(cancion: seleccionada)));
+        final guardado = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => AgregarCancionScreen(cancion: seleccionada, referenciaNumerofoniaUrl: p.imagenNumerofoniaUrl)));
         if (guardado == true) {
           await ColaboracionService().marcarAplicada(p.id);
           if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Partitura actualizada y propuesta aprobada.')));
@@ -55,7 +55,7 @@ class PropuestasAdminScreen extends StatelessWidget {
           creadoPor: p.usuarioId,
           creadorNombre: p.usuarioNombre,
         );
-        final guardado = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => AgregarCancionScreen(borrador: borrador)));
+        final guardado = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => AgregarCancionScreen(borrador: borrador, referenciaNumerofoniaUrl: p.imagenNumerofoniaUrl)));
         if (guardado == true) {
           await ColaboracionService().marcarAplicada(p.id);
           if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Canción agregada y propuesta aprobada.')));
