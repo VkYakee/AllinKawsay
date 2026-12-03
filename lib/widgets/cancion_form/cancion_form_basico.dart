@@ -9,6 +9,8 @@ class CancionFormBasico extends StatelessWidget {
   final TextEditingController autorCtrl;
   final TextEditingController ritmoCtrl;
   final TextEditingController regionCtrl;
+  final TextEditingController agrupacionCtrl;
+  final List<String> agrupacionesGuardadas;
   final TextEditingController tagsCtrl;
   final String tipo;
   final ValueChanged<String> onTipoChanged;
@@ -23,6 +25,8 @@ class CancionFormBasico extends StatelessWidget {
     required this.autorCtrl,
     required this.ritmoCtrl,
     required this.regionCtrl,
+    required this.agrupacionCtrl,
+    this.agrupacionesGuardadas = const [],
     required this.tagsCtrl,
     required this.tipo,
     required this.onTipoChanged,
@@ -49,9 +53,17 @@ class CancionFormBasico extends StatelessWidget {
             children: [
               Expanded(child: AppInput(controller: ritmoCtrl, label: 'Ritmo')),
               const SizedBox(width: Sp.md),
-              Expanded(child: AppInput(controller: regionCtrl, label: 'Región')),
+              Expanded(child: AppInput(controller: regionCtrl, label: 'Lugar')),
             ],
           ),
+          const SizedBox(height: Sp.md),
+          AppInput(controller: agrupacionCtrl, label: 'Interpretado por', hint: 'Nombre de la agrupación de sikuris', prefixIcon: Icons.groups_outlined, textCapitalization: TextCapitalization.words),
+          if (agrupacionesGuardadas.isNotEmpty) ...[
+            const SizedBox(height: Sp.xs),
+            Text('Agrupaciones guardadas', style: AppType.captionXs.copyWith(color: AppColors.granate)),
+            const SizedBox(height: Sp.xs),
+            Wrap(spacing: 6, runSpacing: 4, children: agrupacionesGuardadas.map((nombre) => ActionChip(label: Text(nombre), onPressed: () => agrupacionCtrl.text = nombre)).toList()),
+          ],
           const SizedBox(height: Sp.lg),
           Row(
             children: [
