@@ -1,124 +1,98 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Allin Kawsay · Descargar</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4a0d18">
+<meta name="description" content="Descarga e instalación segura de Allin Kawsay para Android. Sigue los pasos antes de descargar el APK.">
+<title>Allin Kawsay · Descarga oficial</title>
 <link rel="icon" href="logo.png">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --granate: #6E1423;
-    --granate-oscuro: #4A0D18;
-    --dorado: #D4AF37;
-    --negro: #000000;
-    --glass: rgba(255, 255, 255, 0.08);
-    --glass-border: rgba(255, 255, 255, 0.15);
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    font-family: 'Outfit', sans-serif;
-    background-color: var(--negro);
-    min-height: 100vh;
-    color: #FFF;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 40px 20px;
-    position: relative;
-    overflow-x: hidden;
-  }
-  /* Mesh Glow de fondo */
-  body::before {
-    content: ''; position: absolute; top: -10%; left: -10%;
-    width: 50vw; height: 50vw;
-    background: radial-gradient(circle, var(--granate) 0%, transparent 70%);
-    opacity: 0.4; z-index: -1; filter: blur(60px);
-  }
-  body::after {
-    content: ''; position: absolute; bottom: -10%; right: -10%;
-    width: 50vw; height: 50vw;
-    background: radial-gradient(circle, var(--dorado) 0%, transparent 70%);
-    opacity: 0.2; z-index: -1; filter: blur(60px);
-  }
-  
-  .container { max-width: 420px; width: 100%; text-align: center; z-index: 1; }
-  
-  .logo-wrap {
-    width: 120px; height: 120px; margin: 0 auto 24px;
-    border-radius: 50%; padding: 4px;
-    background: linear-gradient(135deg, var(--dorado), transparent);
-    box-shadow: 0 0 40px rgba(212, 175, 55, 0.4);
-  }
-  .logo { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #000; }
-  
-  h1 { color: var(--dorado); font-size: 28px; font-weight: 800; letter-spacing: 4px; margin-bottom: 8px; }
-  .subtitle { color: var(--dorado); opacity: 0.7; font-size: 13px; letter-spacing: 2px; margin-bottom: 40px; }
-  
-  .btn {
-    display: flex; align-items: center; justify-content: center; gap: 10px;
-    background: linear-gradient(135deg, var(--dorado), #A67C00);
-    color: var(--granate-oscuro);
-    text-decoration: none; font-weight: 800; font-size: 16px; letter-spacing: 1px;
-    padding: 18px; border-radius: 20px; width: 100%;
-    box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
-    transition: transform 0.2s, box-shadow 0.2s; margin-bottom: 30px;
-    border: 1px solid rgba(255,255,255,0.3);
-  }
-  .btn:active { transform: scale(0.96); box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4); }
-  .btn svg { width: 24px; height: 24px; }
-
-  /* Tarjeta Liquid Glass */
-  .card {
-    background: var(--glass);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid var(--glass-border);
-    border-radius: 24px; padding: 24px; text-align: left;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-    margin-bottom: 20px;
-  }
-  .card h2 { color: var(--dorado); font-size: 15px; letter-spacing: 1px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;}
-  .step { margin-bottom: 16px; }
-  .step:last-child { margin-bottom: 0; }
-  .step-title { font-weight: 700; color: #FFF; font-size: 14px; margin-bottom: 4px; }
-  .step-desc { font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.5; }
-  .highlight { color: var(--dorado); font-weight: 600; }
-  
-  .footer { color: var(--dorado); opacity: 0.4; font-size: 11px; margin-top: 20px; }
+:root{color-scheme:dark;--wine:#681426;--wine2:#3b0b17;--gold:#e3c15a;--gold2:#b89128;--ink:#f8f5f0;--muted:#c9bdc0;--panel:#fff9f4;--line:rgba(227,193,90,.28);--green:#9bc9a6}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#7d2032 0,transparent 45%),linear-gradient(160deg,#260811,#09090d 70%);color:var(--ink);font-family:'DM Sans',sans-serif;line-height:1.6}
+a{color:inherit}.wrap{width:min(100% - 32px,820px);margin:auto}.hero{text-align:center;padding:46px 0 28px}.logo{width:100px;height:100px;object-fit:cover;border-radius:28px;border:1px solid var(--line);box-shadow:0 12px 50px #0008}.eyebrow{color:var(--gold);font-size:.75rem;letter-spacing:.2em;font-weight:700;margin:20px 0 8px}.hero h1{font:800 clamp(2rem,7vw,3.5rem)/1.05 Manrope,sans-serif;letter-spacing:.04em;margin:0}.hero p{max-width:590px;margin:16px auto 0;color:var(--muted);font-size:1.04rem}.version{display:inline-flex;gap:8px;align-items:center;margin-top:20px;padding:7px 13px;border:1px solid var(--line);border-radius:99px;color:var(--gold);font-size:.85rem}.dot{width:7px;height:7px;background:var(--green);border-radius:50%}
+.notice{border:1px solid #d4b34d55;background:#d4b34d12;border-radius:18px;padding:16px 18px;margin:18px 0 28px;color:#f4e9c5}.notice strong{color:var(--gold)}
+h2{font:700 1.35rem Manrope,sans-serif;margin:0 0 8px}.intro{color:var(--muted);margin:0 0 18px}.steps{display:grid;gap:16px}.step{display:grid;grid-template-columns:1fr 220px;gap:18px;align-items:center;padding:20px;border:1px solid var(--line);background:linear-gradient(135deg,#ffffff0c,#ffffff04);border-radius:22px;box-shadow:0 12px 35px #0002}.step-copy{min-width:0}.step-head{display:flex;align-items:center;gap:12px;margin-bottom:9px}.number{flex:0 0 36px;height:36px;border-radius:12px;background:var(--gold);color:#42101a;display:grid;place-items:center;font:800 1rem Manrope}.step h3{font:700 1.05rem Manrope;margin:0}.step p{margin:7px 0;color:var(--muted);font-size:.94rem}.step img{display:block;width:100%;border-radius:14px;border:1px solid #ffffff20;background:#1b1117}.tip{font-size:.86rem!important;color:#e9d99c!important}.safe{border-left:3px solid var(--green);padding-left:12px;color:#d8eadc!important}.external{color:var(--gold);font-weight:700;text-decoration:none}.external:hover{text-decoration:underline}
+.checklist{margin:28px 0;padding:22px;border:1px solid var(--line);border-radius:22px;background:#ffffff09}.checklist h2{color:var(--gold)}.check{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #ffffff14;cursor:pointer}.check:last-of-type{border-bottom:0}.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--gold);flex:0 0 auto}.check span{font-size:.94rem}.progress{height:7px;background:#ffffff18;border-radius:9px;overflow:hidden;margin:18px 0 8px}.progress>span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold2),var(--gold));transition:width .2s}.progress-label{display:flex;justify-content:space-between;color:var(--muted);font-size:.82rem}
+.download-area{text-align:center;padding:10px 0 40px}.download{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:min(100%,440px);min-height:58px;padding:15px 22px;border:0;border-radius:16px;background:linear-gradient(135deg,#e8ca69,#c69d37);color:#3b0b17;font:800 1rem Manrope;letter-spacing:.04em;text-decoration:none;box-shadow:0 12px 30px #c69d3733;cursor:pointer}.download:disabled{opacity:.35;filter:grayscale(.7);cursor:not-allowed;box-shadow:none}.download svg{width:22px;height:22px}.locked{color:var(--muted);font-size:.86rem;margin:10px 0 0}.warning{max-width:650px;margin:0 auto 24px;padding:16px;border-radius:16px;background:#a52d351c;border:1px solid #e16a6a55;color:#f0c6c6;text-align:left;font-size:.9rem}.footer{text-align:center;padding:25px 0 40px;color:#988a8e;font-size:.82rem;border-top:1px solid #ffffff12}.footer a{color:var(--gold)}
+@media(max-width:620px){.hero{padding-top:32px}.step{grid-template-columns:1fr;padding:17px}.step img{max-width:360px;margin:0 auto}.wrap{width:min(100% - 24px,820px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
 <body>
-  <div class="container">
-    <div class="logo-wrap">
-      <img src="logo.png" alt="Allin Kawsay" class="logo">
-    </div>
-    <h1>ALLIN KAWSAY</h1>
-    <div class="subtitle">C.I.A.C. · JULIACA · PERÚ</div>
-
-    <!-- Link directo al último RELEASE (VkYakee) -->
-    <a class="btn" href="https://github.com/VkYakee/AllinKawsay/releases/latest/download/AllinKawsay.apk">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      DESCARGAR APP
-    </a>
-
-    <div class="card">
-      <h2>📱 Cómo instalar</h2>
-      <div class="step">
-        <div class="step-title">1. Abre el archivo</div>
-        <div class="step-desc">Ve a tu carpeta de <span class="highlight">Descargas</span> y toca el archivo <span class="highlight">AllinKawsay.apk</span>.</div>
-      </div>
-      <div class="step">
-        <div class="step-title">2. Permite la instalación</div>
-        <div class="step-desc">Android te pedirá permitir "origen desconocido". Acepta sin miedo, es nuestra app oficial.</div>
-      </div>
-      <div class="step">
-        <div class="step-title">3. Play Protect</div>
-        <div class="step-desc">Si sale un aviso rojo, toca <span class="highlight">"Más detalles"</span> y luego <span class="highlight">"Instalar de todas formas"</span>.</div>
-      </div>
-    </div>
-
-    <div class="footer">Hecha con ❤️ para el grupo</div>
-  </div>
+<header class="hero wrap">
+<img class="logo" src="logo.png" alt="Logotipo de Allin Kawsay">
+<div class="eyebrow">MÚSICA SIKURI · JULIACA · PERÚ</div>
+<h1>ALLIN KAWSAY</h1>
+<p>Tu cancionero y espacio de práctica para la música sikuri. Sigue esta guía para descargar e instalar la aplicación en Android de forma responsable.</p>
+<div class="version"><span class="dot"></span><span id="versionText">Consultando versión disponible…</span></div>
+</header>
+<main class="wrap">
+<div class="notice"><strong>Antes de comenzar:</strong> descarga únicamente desde esta página oficial. Android puede mostrar avisos distintos según la marca, versión y configuración del teléfono. Los nombres de los botones pueden variar.</div>
+<section aria-labelledby="guide-title">
+<h2 id="guide-title">Guía de descarga e instalación</h2>
+<p class="intro">Lee los cinco pasos y marca cada uno cuando lo hayas comprendido. El botón de descarga se habilitará al completar la lectura.</p>
+<div class="steps">
+<article class="step"><div class="step-copy"><div class="step-head"><span class="number">01</span><h3>Descarga el archivo APK</h3></div><p>Cuando completes la guía, pulsa <b>Descargar Allin Kawsay</b>. Espera a que el navegador termine y conserva el archivo <b>AllinKawsay.apk</b>.</p><p class="tip">Si Android pregunta si deseas conservar el archivo, confirma solo si la descarga procede de esta página oficial.</p></div><img src="tutorial/01-descarga.svg" alt="Ilustración de un teléfono descargando el archivo AllinKawsay.apk"></article>
+<article class="step"><div class="step-copy"><div class="step-head"><span class="number">02</span><h3>Busca el APK en tus archivos</h3></div><p>Abre la aplicación <b>Archivos</b>, <b>Mis archivos</b> o el administrador de archivos de tu teléfono. Entra en <b>Descargas</b> y toca <b>AllinKawsay.apk</b>.</p><p class="tip">Si no aparece, revisa las descargas recientes del navegador y espera a que finalice la descarga.</p></div><img src="tutorial/02-archivos.svg" alt="Ilustración del administrador de archivos con AllinKawsay.apk en Descargas"></article>
+<article class="step"><div class="step-copy"><div class="step-head"><span class="number">03</span><h3>Autoriza esta fuente para instalar</h3></div><p>Si Android lo solicita, abre <b>Configuración</b> desde el aviso y habilita temporalmente <b>Permitir desde esta fuente</b> para la aplicación que abrió el APK (por ejemplo, tu navegador o administrador de archivos).</p><p class="tip">Este permiso es por aplicación de origen; no necesitas habilitarlo para todas las aplicaciones. Después de instalar, puedes volver a desactivarlo.</p></div><img src="tutorial/03-origenes.svg" alt="Ilustración de la opción permitir desde esta fuente en Android"></article>
+<article class="step"><div class="step-copy"><div class="step-head"><span class="number">04</span><h3>Responde al aviso de Play Protect</h3></div><p>Google Play Protect puede ofrecer analizar el APK. Si aparece la opción <b>Analizar</b> o <b>Escanear</b>, elige esa opción y espera el resultado antes de continuar.</p><p class="safe">Si el análisis indica que no se encontraron amenazas, puedes seguir con la instalación. Si detecta una aplicación dañina, bloquea la instalación o muestra una advertencia de seguridad, detente y no la instales; comunícate con el equipo de Allin Kawsay.</p><p><a class="external" href="https://support.google.com/googleplay/answer/2812853?hl=es" target="_blank" rel="noopener noreferrer">Información oficial sobre Google Play Protect ↗</a></p></div><img src="tutorial/04-play-protect.svg" alt="Ilustración de análisis de seguridad de Google Play Protect"></article>
+<article class="step"><div class="step-copy"><div class="step-head"><span class="number">05</span><h3>Instala y abre Allin Kawsay</h3></div><p>Revisa el nombre de la aplicación y pulsa <b>Instalar</b>. Cuando termine, pulsa <b>Abrir</b> o busca el icono de Allin Kawsay en tu teléfono.</p><p class="tip">Si activaste el permiso para instalar desde esa fuente, vuelve a los ajustes y desactívalo cuando ya no lo necesites.</p></div><img src="tutorial/05-instalar.svg" alt="Ilustración de la instalación finalizada y la aplicación lista para abrir"></article>
+</div>
+</section>
+<section class="checklist" aria-labelledby="check-title">
+<h2 id="check-title">Confirmación de lectura</h2>
+<p class="intro">Marca cada casilla después de leer el paso correspondiente. La descarga permanecerá bloqueada hasta completar las cinco confirmaciones y aceptar la nota de seguridad.</p>
+<label class="check"><input type="checkbox" class="read-check"><span>He leído y comprendido el paso 1: descargar el APK desde la página oficial.</span></label>
+<label class="check"><input type="checkbox" class="read-check"><span>He leído y comprendido el paso 2: localizar el archivo en Descargas.</span></label>
+<label class="check"><input type="checkbox" class="read-check"><span>He leído y comprendido el paso 3: permitir temporalmente la instalación desde la fuente utilizada.</span></label>
+<label class="check"><input type="checkbox" class="read-check"><span>He leído y comprendido el paso 4: analizar con Play Protect y detenerme si detecta una amenaza.</span></label>
+<label class="check"><input type="checkbox" class="read-check"><span>He leído y comprendido el paso 5: instalar la aplicación y desactivar después el permiso de origen desconocido.</span></label>
+<label class="check"><input type="checkbox" id="safetyCheck"><span>Entiendo que debo instalar únicamente el APK oficial y que no debo ignorar ni eludir una advertencia de amenaza de Play Protect.</span></label>
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+<div class="progress-label"><span id="progressText">0 de 6 confirmaciones</span><span id="progressPercent">0%</span></div>
+</section>
+<div class="warning"><b>Importante:</b> Allin Kawsay se distribuye como APK fuera de Google Play. Eso puede generar avisos de instalación de aplicaciones desconocidas. No significa por sí solo que el archivo sea peligroso, pero tampoco garantiza que sea seguro. Comprueba siempre que el archivo provenga del repositorio oficial y no continúes si Play Protect identifica una amenaza.</div>
+<div class="download-area">
+<button class="download" id="downloadButton" type="button" disabled>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg>
+<span>DESCARGAR ALLIN KAWSAY</span>
+</button>
+<p class="locked" id="downloadStatus" role="status">Completa las seis confirmaciones para habilitar la descarga.</p>
+</div>
+</main>
+<footer class="footer wrap">ALLIN KAWSAY · Proyecto independiente · <a href="https://github.com/VkYakee/AllinKawsay" target="_blank" rel="noopener noreferrer">Repositorio oficial</a></footer>
+<script>
+(function(){
+ const checks=[...document.querySelectorAll('.read-check'),document.getElementById('safetyCheck')];
+ const button=document.getElementById('downloadButton');
+ const status=document.getElementById('downloadStatus');
+ const bar=document.getElementById('progressBar');
+ const count=document.getElementById('progressText');
+ const percent=document.getElementById('progressPercent');
+ const version=document.getElementById('versionText');
+ let apkUrl='https://github.com/VkYakee/AllinKawsay/releases/latest/download/AllinKawsay.apk';
+ function update(){
+   const done=checks.filter(c=>c.checked).length, total=checks.length, pct=Math.round(done/total*100);
+   bar.style.width=pct+'%'; count.textContent=done+' de '+total+' confirmaciones'; percent.textContent=pct+'%';
+   button.disabled=done!==total;
+   status.textContent=done===total?'Lectura completada. Ya puedes descargar el APK oficial.':'Completa las seis confirmaciones para habilitar la descarga.';
+ }
+ checks.forEach(c=>c.addEventListener('change',update));
+ button.addEventListener('click',()=>{if(button.disabled)return;window.location.href=apkUrl;});
+ fetch('https://api.github.com/repos/VkYakee/AllinKawsay/releases/latest',{headers:{Accept:'application/vnd.github+json'}})
+ .then(r=>{if(!r.ok)throw new Error('release');return r.json();})
+ .then(data=>{
+   const asset=(data.assets||[]).find(a=>a.name==='AllinKawsay.apk');
+   if(asset&&asset.browser_download_url)apkUrl=asset.browser_download_url;
+   version.textContent='Versión disponible: '+(data.tag_name||'última versión');
+ })
+ .catch(()=>{version.textContent='Descarga desde el último lanzamiento oficial';});
+ update();
+})();
+</script>
 </body>
 </html>
