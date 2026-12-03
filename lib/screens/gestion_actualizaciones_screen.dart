@@ -127,7 +127,7 @@ class _GestionActualizacionesScreenState extends State<GestionActualizacionesScr
                                     children: [
                                       Expanded(child: AppButton(label: 'DESCARGAR', variant: AppButtonVariant.secondary, onPressed: r.urlApk.isEmpty ? null : () => DialogoDescargaApk.mostrar(context, url: r.urlApk, nombre: 'app.apk', versionLegible: r.versionLegible))),
                                       const SizedBox(width: Sp.sm),
-                                      if (_esAdmin && r.tieneApk)
+                                      if (_esAdmin && r.tieneApk && r.build > 0)
                                         Expanded(child: AppButton(label: 'APROBAR', icon: Icons.check, onPressed: () => _aprobarRelease(r))),
                                     ],
                                   ),
