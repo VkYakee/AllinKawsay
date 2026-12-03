@@ -80,23 +80,24 @@ h2{font:700 1.35rem Manrope,sans-serif;margin:0 0 8px}.intro{color:var(--muted);
    const done=checks.filter(c=>c.checked).length, total=checks.length, pct=Math.round(done/total*100);
    bar.style.width=pct+'%'; count.textContent=done+' de '+total+' confirmaciones'; percent.textContent=pct+'%';
    button.disabled=done!==total||!apkReady;
-   status.textContent=!apkReady?'La versión 1.0.0 todavía no está publicada. La descarga se habilitará cuando el APK oficial esté listo.':(done===total?'Lectura completada. Ya puedes descargar el APK oficial.':'Completa las seis confirmaciones para habilitar la descarga.');
+   status.textContent=!apkReady?'No hay una versión oficial aprobada disponible en este momento.':(done===total?'Lectura completada. Ya puedes descargar el APK oficial.':'Completa las seis confirmaciones para habilitar la descarga.');
  }
  checks.forEach(c=>c.addEventListener('change',update));
  button.addEventListener('click',()=>{if(button.disabled||!apkUrl)return;window.location.href=apkUrl;});
- fetch('https://api.github.com/repos/VkYakee/AllinKawsay/releases?per_page=20',{headers:{Accept:'application/vnd.github+json'}})
- .then(r=>{if(!r.ok)throw new Error('release');return r.json();})
- .then(releases=>{
-   const release=releases.find(item=>!item.draft&&/^v?1\.0\.0(?:\.|$)/.test(item.tag_name||'')&&(item.assets||[]).some(a=>a.name==='AllinKawsay.apk'));
-   if(!release)throw new Error('version-1.0.0-not-published');
-   const asset=release.assets.find(a=>a.name==='AllinKawsay.apk');
-   apkUrl=asset.browser_download_url;
+ fetch('https://firestore.googleapis.com/v1/projects/allinkawsay-326c9/databases/(default)/documents/config/ultimaAprobada')
+ .then(r=>{if(!r.ok)throw new Error('no-approved-release');return r.json();})
+ .then(doc=>{
+   const fields=doc.fields||{};
+   const url=fields.url&&fields.url.stringValue;
+   const build=fields.build&&Number(fields.build.integerValue);
+   const versionValue=fields.version&&fields.version.stringValue;
+   if(!url||!Number.isFinite(build)||build<=0||!/^https:\\/\\/github\\.com\\/VkYakee\\/AllinKawsay\\/releases\\/download\\//i.test(url))throw new Error('invalid-approved-release');
+   apkUrl=url;
    apkReady=true;
-   version.textContent='Versión disponible: 1.0.0';
+   version.textContent='Versión aprobada: '+(versionValue||'disponible');
    update();
  })
- .catch(()=>{version.textContent='Versión 1.0.0 · preparando publicación oficial';update();});
- update();
+ .catch(()=>{version.textContent='Sin versión aprobada disponible';update();});
 })();
 </script>
 </body>

@@ -20,6 +20,7 @@ class _GestionActualizacionesScreenState extends State<GestionActualizacionesScr
   List<ReleaseInfo> _releases = [];
   bool _cargando = true;
   bool _esDev = false;
+  bool _esAdmin = false;
   String? _errorMsg;
 
   @override
@@ -33,13 +34,12 @@ class _GestionActualizacionesScreenState extends State<GestionActualizacionesScr
     try {
       final usuario = await UsuarioService().miUsuarioActual();
       final esDev = usuario?.esDev ?? false;
+      final esAdmin = usuario?.esAdmin ?? false;
       final actual = await UpdateService.actual();
-      
-      final releases = esDev 
-          ? await GithubService.listarTodas(limite: 30) 
+      final releases = esAdmin
+          ? await GithubService.listarTodas(limite: 30)
           : await GithubService.listarEstables(limite: 30);
-          
-      if (mounted) setState(() { _actual = actual; _releases = releases; _esDev = esDev; _cargando = false; });
+      if (mounted) setState(() { _actual = actual; _releases = releases; _esDev = esDev; _esAdmin = esAdmin; _cargando = false; });
     } catch (e) {
       if (mounted) setState(() { _errorMsg = e.toString().replaceAll('Exception: ', ''); _cargando = false; });
     }
@@ -148,9 +148,7 @@ class _GestionActualizacionesScreenState extends State<GestionActualizacionesScr
                                     children: [
                                       Expanded(child: AppButton(label: 'DESCARGAR', variant: AppButtonVariant.secondary, onPressed: r.urlApk.isEmpty ? null : () => DialogoDescargaApk.mostrar(context, url: r.urlApk, nombre: 'app.apk', versionLegible: r.versionLegible))),
                                       const SizedBox(width: Sp.sm),
-                                      if (r.prerelease && _esDev)
-                                        Expanded(child: AppButton(label: 'PROMOVER', icon: Icons.upgrade, variant: AppButtonVariant.secondary, onPressed: () => _promoverRelease(r)))
-                                      else if (!r.prerelease)
+                                      if (_esAdmin && r.tieneApk)
                                         Expanded(child: AppButton(label: 'APROBAR', icon: Icons.check, onPressed: () => _aprobarRelease(r))),
                                     ],
                                   ),

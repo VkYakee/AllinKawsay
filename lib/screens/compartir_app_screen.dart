@@ -6,7 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../design/design.dart';
-import '../services/github_service.dart';
+import '../services/update_service.dart';
 import '../theme/colors.dart';
 import '../widgets/dialogo_descarga.dart';
 
@@ -20,9 +20,7 @@ class CompartirAppScreen extends StatefulWidget {
 class _CompartirAppScreenState extends State<CompartirAppScreen> {
   static const MethodChannel _channel = MethodChannel('com.allinkawsay/native');
   
-  // ⚠️ ENLACES ACTUALIZADOS A VKYAKEE
-  static const String _enlaceDescarga = 'https://github.com/VkYakee/AllinKawsay/releases/latest/download/AllinKawsay.apk';
-  static const String _enlacePagina = 'https://VkYakee.github.io/AllinKawsay/';
+  static const String _enlacePagina = 'https://vkyakee.github.io/AllinKawsay/';
   
   bool _descargandoApk = false;
 
@@ -47,13 +45,12 @@ class _CompartirAppScreenState extends State<CompartirAppScreen> {
     if (_descargandoApk) return;
     setState(() => _descargandoApk = true);
     try {
-      String urlApk = _enlaceDescarga;
-      try {
-        final releases = await GithubService.listarEstables(limite: 1);
-        if (releases.isNotEmpty && releases.first.tieneApk) {
-          urlApk = releases.first.urlApk;
-        }
-      } catch (_) {}
+      final aprobada = await UpdateService.actual();
+      if (aprobada == null || aprobada.url.isEmpty) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Todavía no hay una versión aprobada disponible.')));
+        return;
+      }
+      final urlApk = aprobada.url;
 
       final resultado = await DialogoDescarga.mostrar(
         context,
@@ -128,7 +125,7 @@ class _CompartirAppScreenState extends State<CompartirAppScreen> {
                   padding: const EdgeInsets.all(Sp.md),
                   decoration: BoxDecoration(color: Colors.white, borderRadius: Rad.rLg),
                   child: QrImageView(
-                    data: _enlaceDescarga,
+                    data: _enlacePagina,
                     size: 200,
                     eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: AppColors.granate),
                     dataModuleStyle: const QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: AppColors.negro),
