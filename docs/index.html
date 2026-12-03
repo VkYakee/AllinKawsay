@@ -74,23 +74,28 @@ h2{font:700 1.35rem Manrope,sans-serif;margin:0 0 8px}.intro{color:var(--muted);
  const count=document.getElementById('progressText');
  const percent=document.getElementById('progressPercent');
  const version=document.getElementById('versionText');
- let apkUrl='https://github.com/VkYakee/AllinKawsay/releases/latest/download/AllinKawsay.apk';
+ let apkUrl='';
+ let apkReady=false;
  function update(){
    const done=checks.filter(c=>c.checked).length, total=checks.length, pct=Math.round(done/total*100);
    bar.style.width=pct+'%'; count.textContent=done+' de '+total+' confirmaciones'; percent.textContent=pct+'%';
-   button.disabled=done!==total;
-   status.textContent=done===total?'Lectura completada. Ya puedes descargar el APK oficial.':'Completa las seis confirmaciones para habilitar la descarga.';
+   button.disabled=done!==total||!apkReady;
+   status.textContent=!apkReady?'La versión 1.0.0 todavía no está publicada. La descarga se habilitará cuando el APK oficial esté listo.':(done===total?'Lectura completada. Ya puedes descargar el APK oficial.':'Completa las seis confirmaciones para habilitar la descarga.');
  }
  checks.forEach(c=>c.addEventListener('change',update));
- button.addEventListener('click',()=>{if(button.disabled)return;window.location.href=apkUrl;});
- fetch('https://api.github.com/repos/VkYakee/AllinKawsay/releases/latest',{headers:{Accept:'application/vnd.github+json'}})
+ button.addEventListener('click',()=>{if(button.disabled||!apkUrl)return;window.location.href=apkUrl;});
+ fetch('https://api.github.com/repos/VkYakee/AllinKawsay/releases?per_page=20',{headers:{Accept:'application/vnd.github+json'}})
  .then(r=>{if(!r.ok)throw new Error('release');return r.json();})
- .then(data=>{
-   const asset=(data.assets||[]).find(a=>a.name==='AllinKawsay.apk');
-   if(asset&&asset.browser_download_url)apkUrl=asset.browser_download_url;
-   version.textContent='Versión disponible: '+(data.tag_name||'última versión');
+ .then(releases=>{
+   const release=releases.find(item=>!item.draft&&/^v?1\.0\.0(?:\.|$)/.test(item.tag_name||'')&&(item.assets||[]).some(a=>a.name==='AllinKawsay.apk'));
+   if(!release)throw new Error('version-1.0.0-not-published');
+   const asset=release.assets.find(a=>a.name==='AllinKawsay.apk');
+   apkUrl=asset.browser_download_url;
+   apkReady=true;
+   version.textContent='Versión disponible: 1.0.0';
+   update();
  })
- .catch(()=>{version.textContent='Descarga desde el último lanzamiento oficial';});
+ .catch(()=>{version.textContent='Versión 1.0.0 · preparando publicación oficial';update();});
  update();
 })();
 </script>
