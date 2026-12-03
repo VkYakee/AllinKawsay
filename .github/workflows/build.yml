@@ -157,14 +157,12 @@ jobs:
           MAJOR=$(awk -F"'" '/static const String major/ {print $2; exit}' lib/version.dart | tr -d '[:space:]')
           MINOR=$(awk -F"'" '/static const String minor/ {print $2; exit}' lib/version.dart | tr -d '[:space:]')
           PATCH=$(awk -F"'" '/static const String patch/ {print $2; exit}' lib/version.dart | tr -d '[:space:]')
-          RELEASE=$(awk -F"'" '/static const String release/ {print $2; exit}' lib/version.dart | tr -d '[:space:]')
-
-          if [ -z "$MAJOR" ] || [ -z "$MINOR" ] || [ -z "$PATCH" ] || [ -z "$RELEASE" ]; then
+          if [ -z "$MAJOR" ] || [ -z "$MINOR" ] || [ -z "$PATCH" ]; then
             echo "❌ No se pudieron leer las versiones. Revisá lib/version.dart"
             exit 1
           fi
 
-          VERSION="${MAJOR}.${MINOR}.${PATCH}.${RELEASE}"
+          VERSION="${MAJOR}.${MINOR}.${PATCH}"
           echo "📦 Versión base detectada: $VERSION"
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
@@ -190,9 +188,9 @@ jobs:
         run: |
           RUN=${{ github.run_number }}
           VERSION=${{ steps.version.outputs.version }}
-          echo "🔨 Compilando ${VERSION}.${RUN}"
+          echo "🔨 Compilando versión visible ${VERSION} (build interno ${RUN})"
           flutter build apk --release \
-            --build-name=${VERSION}.${RUN} \
+            --build-name=${VERSION} \
             --build-number=$RUN \
             --dart-define=ONESIGNAL_APP_ID=${{ secrets.ONESIGNAL_APP_ID }}
 
@@ -215,7 +213,7 @@ jobs:
       - name: Upload APK (artifact de Actions)
         uses: actions/upload-artifact@v4
         with:
-          name: allinkawsay-apk-v${{ steps.version.outputs.version }}.${{ github.run_number }}
+          name: allinkawsay-apk-v${{ steps.version.outputs.version }}-build-${{ github.run_number }}
           path: build/app/outputs/flutter-apk/AllinKawsay.apk
 
       - name: Crear release en GitHub
@@ -224,7 +222,7 @@ jobs:
         run: |
           RUN=${{ github.run_number }}
           VERSION=${{ steps.version.outputs.version }}
-          TAG="v${VERSION}.${RUN}"
+          TAG="v${VERSION}-build-${RUN}"
           APK="build/app/outputs/flutter-apk/AllinKawsay.apk"
           SIZE=$(stat -c%s $APK)
           SIZE_MB=$(awk "BEGIN {printf \"%.2f\", $SIZE/1048576}")
@@ -235,7 +233,7 @@ jobs:
           cat > /tmp/notas.md <<EOF
           ${EMOJI} **${TIPO}**
 
-          - **Versión:** ${VERSION}.${RUN}
+          - **Versión de la app:** ${VERSION}\n          - **Build interno:** ${RUN}
           - **Build number:** ${RUN}
           - **Tamaño:** ${SIZE_MB} MB
           - **Commit:** ${{ github.sha }}
@@ -246,13 +244,13 @@ jobs:
 
           if [ "${{ steps.tipo.outputs.es_prerelease }}" = "true" ]; then
             gh release create "$TAG" "$APK" \
-              --title "v${VERSION}.${RUN} (prueba)" \
+              --title "v${VERSION} (build ${RUN} · prueba)" \
               --notes-file /tmp/notas.md \
               --prerelease
             echo "✅ Prerelease creada: $TAG"
           else
             gh release create "$TAG" "$APK" \
-              --title "v${VERSION}.${RUN}" \
+              --title "v${VERSION} (build ${RUN})" \
               --notes-file /tmp/notas.md
             echo "✅ Release ESTABLE creado: $TAG"
             echo "📥 Link de descarga directa:"

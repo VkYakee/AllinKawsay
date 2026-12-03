@@ -60,6 +60,8 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
   String? _imagenUrl;
   String? _audioUrl;
   String? _audioNombre;
+  String? _audioLocalPath;
+  String? _previewSourceKey;
 
   bool _subiendoImagen = false;
   bool _subiendoAudio = false;
@@ -134,15 +136,84 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
   }
 
   Future<void> _subirAudio() async {
-    if (!await PermisosService.pedirAudio(context)) return;
+    if (!await PermisosService.pedirAudio(context) || !mounted) return;
     final res = await FilePicker.platform.pickFiles(type: FileType.audio);
-    if (res == null || res.files.single.path == null) return;
+    if (res == null || res.files.single.path == null || !mounted) return;
+
+    final archivo = File(res.files.single.path!);
     setState(() => _subiendoAudio = true);
     try {
+      // Primero se sube el archivo; el reproductor conserva la canción anterior
+      // hasta que Cloudinary confirme que el nuevo archivo quedó almacenado.
+      final url = await StorageService().subirAudio(
+        archivo,
+        widget.cancion?.id ?? 'nueva',
+      );
+      if (!mounted) return;
+
       await _previewPlayer.stop();
-      _audioUrl = await StorageService().subirAudio(File(res.files.single.path!), widget.cancion?.id ?? 'nueva');
-      _audioNombre = res.files.single.name;
-    } finally { if (mounted) setState(() => _subiendoAudio = false); }
+      setState(() {
+        _audioUrl = url;
+        _audioNombre = res.files.single.name;
+        _audioLocalPath = archivo.path;
+        _previewSourceKey = null;
+      });
+
+      // La vista previa usa el archivo local original para evitar problemas
+      // de disponibilidad, caché o entrega del CDN durante la carga.
+      try {
+        await _previewPlayer.setFilePath(archivo.path);
+        _previewSourceKey = 'file:${archivo.path}';
+      } catch (e) {
+        debugPrint('No se pudo preparar la vista previa local: $e');
+        // El método de reproducción hará fallback al secure_url.
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('No se pudo subir el audio: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _subiendoAudio = false);
+    }
+  }
+
+  Future<void> _alternarPreviewAudio() async {
+    if (_audioUrl == null || _audioUrl!.isEmpty) return;
+    try {
+      if (_previewPlayer.playing) {
+        await _previewPlayer.pause();
+        return;
+      }
+
+      final localPath = _audioLocalPath;
+      final usarArchivoLocal = localPath != null && File(localPath).existsSync();
+      final sourceKey = usarArchivoLocal ? 'file:$localPath' : 'url:$_audioUrl';
+
+      // No se reutiliza una fuente anterior: cada cambio de archivo fuerza
+      // la carga del nuevo audio, incluso si el estado no es idle.
+      if (_previewSourceKey != sourceKey) {
+        await _previewPlayer.stop();
+        if (usarArchivoLocal) {
+          await _previewPlayer.setFilePath(localPath);
+        } else {
+          await _previewPlayer.setUrl(_audioUrl!);
+        }
+        _previewSourceKey = sourceKey;
+      }
+
+      if (_previewPlayer.processingState == ProcessingState.completed) {
+        await _previewPlayer.seek(Duration.zero);
+      }
+      await _previewPlayer.play();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('No se pudo reproducir la vista previa: $e')),
+        );
+      }
+    }
   }
 
   Future<void> _abrirSetlist() async {
@@ -246,8 +317,8 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
               subiendoImagen: _subiendoImagen, subiendoAudio: _subiendoAudio,
               onSubirImagen: _subirImagen, onSubirAudio: _subirAudio,
               onLimpiarImagen: () => setState(() => _imagenUrl = null),
-              onLimpiarAudio: () { _previewPlayer.stop(); setState(() { _audioUrl = null; _audioNombre = null; _setlist = []; }); },
-              onPreviewAudio: () async { if (_previewPlayer.playing) { await _previewPlayer.pause(); } else if (_audioUrl != null) { if (_previewPlayer.processingState == ProcessingState.idle) await _previewPlayer.setUrl(_audioUrl!); await _previewPlayer.play(); } if (mounted) setState(() {}); },
+              onLimpiarAudio: () { _previewPlayer.stop(); _previewSourceKey = null; setState(() { _audioUrl = null; _audioNombre = null; _audioLocalPath = null; _setlist = []; }); },
+              onPreviewAudio: _alternarPreviewAudio,
               audioReproduciendo: _previewPlayer.playing,
               videoCtrl: _videoCtrl,
             ),

@@ -1,6 +1,4 @@
-// lib/screens/tutorial_screen.dart
 import 'package:flutter/material.dart';
-import '../design/design.dart';
 import '../theme/colors.dart';
 
 class TutorialScreen extends StatefulWidget {
@@ -11,329 +9,181 @@ class TutorialScreen extends StatefulWidget {
 }
 
 class _TutorialScreenState extends State<TutorialScreen> {
-  final _pageController = PageController();
-  int _paginaActual = 0;
+  final PageController _controller = PageController();
+  int _index = 0;
 
-  final List<Map<String, dynamic>> _paginas = [
-    {
-      'title': 'El Cancionero',
-      'desc': 'Encuentra todas tus canciones con numerofonía, letras y audios en un solo lugar.',
-      'widget': const _MockupCancionero(),
-      'color': Colors.blueAccent,
-    },
-    {
-      'title': 'Modo Ensayo',
-      'desc': 'Aprende a tu ritmo. Usa la zampoña virtual y ajusta la velocidad del audio.',
-      'widget': const _MockupEnsayo(),
-      'color': Colors.green,
-    },
-    {
-      'title': 'Eventos y Mapas',
-      'desc': 'No te pierdas ninguna presentación. Mira el clima y la ubicación exacta en el mapa.',
-      'widget': const _MockupEventos(),
-      'color': Colors.orange,
-    },
+  static const _pages = <_TutorialPageData>[
+    _TutorialPageData(
+      icon: Icons.library_music_rounded,
+      eyebrow: 'DESCUBRE',
+      title: 'Tu cancionero sikuri',
+      description: 'Encuentra canciones y consulta su numerofonía, letra e información desde una sola pantalla.',
+      bullets: ['Busca por título, autor o ritmo', 'Abre una canción para ver su partitura', 'Identifica fácilmente las canciones que aún no tienen audio'],
+    ),
+    _TutorialPageData(
+      icon: Icons.graphic_eq_rounded,
+      eyebrow: 'ESCUCHA',
+      title: 'La música a tu ritmo',
+      description: 'Reproduce los audios disponibles y controla la escucha desde el reproductor de la canción o el mini reproductor.',
+      bullets: ['Reproduce y pausa el audio', 'Avanza o vuelve a la canción anterior', 'Toca el mini reproductor para abrir la partitura'],
+    ),
+    _TutorialPageData(
+      icon: Icons.school_rounded,
+      eyebrow: 'PRACTICA',
+      title: 'Mejora tu interpretación',
+      description: 'Entra al modo de práctica desde una canción y utiliza las herramientas disponibles para estudiar sus partes.',
+      bullets: ['Consulta la numerofonía mientras practicas', 'Trabaja las estrofas por separado', 'Utiliza las ayudas de práctica de la canción'],
+    ),
+    _TutorialPageData(
+      icon: Icons.people_alt_rounded,
+      eyebrow: 'PARTICIPA',
+      title: 'Una comunidad que construye',
+      description: 'Explora las demás secciones de Allin Kawsay y ayuda a mantener vivo el repertorio sikuri.',
+      bullets: ['Consulta eventos y recuerdos', 'Envía propuestas y colaboraciones desde la app', 'Revisa los créditos y agrupaciones colaboradoras'],
+    ),
   ];
 
   @override
   void dispose() {
-    _pageController.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
-  void _siguiente() {
-    if (_paginaActual == _paginas.length - 1) {
-      Navigator.pop(context);
+  void _next() {
+    if (_index == _pages.length - 1) {
+      Navigator.of(context).pop();
     } else {
-      _pageController.nextPage(duration: const Duration(milliseconds: 400), curve: Curves.easeOutCubic);
+      _controller.nextPage(duration: const Duration(milliseconds: 420), curve: Curves.easeOutCubic);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final page = _pages[_index];
     return Scaffold(
-      backgroundColor: AppColors.negro,
-      body: Stack(
-        children: [
-          // Fondo Mesh Glow dinámico según la página
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 500),
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: const Alignment(0, -0.5),
-                radius: 1.5,
-                colors: [
-                  _paginas[_paginaActual]['color'].withOpacity(0.2),
-                  AppColors.negro,
-                ],
-              ),
-            ),
+      backgroundColor: AppColors.granateOscuro,
+      body: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [AppColors.granate, AppColors.granateOscuro, Color(0xFF16080C)],
           ),
-          
-          SafeArea(
-            child: Column(
-              children: [
-                Align(
-                  alignment: Alignment.topRight,
-                  child: TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: Text('SALTAR', style: AppType.label.copyWith(color: Colors.white54)),
-                  ),
-                ),
-                
-                Expanded(
-                  child: PageView.builder(
-                    controller: _pageController,
-                    onPageChanged: (i) => setState(() => _paginaActual = i),
-                    itemCount: _paginas.length,
-                    itemBuilder: (context, i) {
-                      final p = _paginas[i];
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: Sp.xxl),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            // El Mockup visual (la tarjeta falsa)
-                            SizedBox(
-                              height: 280,
-                              child: p['widget'],
-                            ),
-                            const SizedBox(height: Sp.xxl),
-                            Text(
-                              p['title'], 
-                              style: AppType.h2.copyWith(color: AppColors.dorado, fontSize: 28)
-                            ),
-                            const SizedBox(height: Sp.md),
-                            Text(
-                              p['desc'],
-                              textAlign: TextAlign.center,
-                              style: AppType.body.copyWith(color: Colors.white70, fontSize: 16, height: 1.5),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                
-                Padding(
-                  padding: const EdgeInsets.all(Sp.xxl),
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: List.generate(_paginas.length, (i) {
-                          return AnimatedContainer(
-                            duration: const Duration(milliseconds: 300),
-                            margin: const EdgeInsets.symmetric(horizontal: 4),
-                            width: _paginaActual == i ? 24 : 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: _paginaActual == i ? _paginas[i]['color'] : Colors.white24,
-                              borderRadius: Rad.rPill,
-                            ),
-                          );
-                        }),
-                      ),
-                      const SizedBox(height: Sp.xl),
-                      AppButton(
-                        label: _paginaActual == _paginas.length - 1 ? '¡EMPEZAR!' : 'SIGUIENTE',
-                        fullWidth: true,
-                        onPressed: _siguiente,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ═══════════════════════════════════════════════════════════
-// MOCKUPS VISUALES (Simulan la interfaz real)
-// ═══════════════════════════════════════════════════════════
-
-class _MockupCancionero extends StatelessWidget {
-  const _MockupCancionero();
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      padding: const EdgeInsets.all(Sp.md),
-      child: Column(
-        children: [
-          // Falsa barra de búsqueda
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: Sp.md, vertical: Sp.sm),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.05),
-              borderRadius: Rad.rMd,
-              border: Border.all(color: Colors.white.withOpacity(0.1)),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.search, color: Colors.white54, size: 20),
-                const SizedBox(width: Sp.sm),
-                Text('Buscar canción...', style: AppType.captionXs.copyWith(color: Colors.white54)),
-              ],
-            ),
-          ),
-          const SizedBox(height: Sp.md),
-          // Falsas tarjetas de canciones
-          _filaCancion('Adiós Conima', 'Huayño', AppColors.gradienteGranate),
-          const SizedBox(height: Sp.sm),
-          _filaCancion('Aguila Negra', 'Huayño', AppColors.gradienteGranate),
-          const SizedBox(height: Sp.sm),
-          _filaCancion('Barrio Piñonate', 'Huayño', AppColors.gradienteDorado),
-        ],
-      ),
-    );
-  }
-
-  Widget _filaCancion(String titulo, String ritmo, Gradient grad) {
-    return Container(
-      padding: const EdgeInsets.all(Sp.sm),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.03),
-        borderRadius: Rad.rMd,
-        border: Border.all(color: Colors.white.withOpacity(0.05)),
-      ),
-      child: Row(
-        children: [
-          Container(width: 36, height: 36, decoration: BoxDecoration(gradient: grad, borderRadius: Rad.rSm), child: const Icon(Icons.music_note, color: AppColors.dorado, size: 16)),
-          const SizedBox(width: Sp.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(titulo, style: AppType.subtitle.copyWith(color: Colors.white, fontSize: 13)),
-                Text(ritmo, style: AppType.captionXs.copyWith(color: Colors.white54, fontSize: 10)),
-              ],
-            ),
-          ),
-          const Icon(Icons.play_arrow_rounded, color: AppColors.dorado, size: 20),
-        ],
-      ),
-    );
-  }
-}
-
-class _MockupEnsayo extends StatelessWidget {
-  const _MockupEnsayo();
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      padding: const EdgeInsets.all(Sp.md),
-      child: Column(
-        children: [
-          // Falsa tabla de numerofonía
-          Container(
-            height: 60,
-            decoration: BoxDecoration(
-              color: const Color(0xFF14080A),
-              borderRadius: Rad.rMd,
-              border: Border.all(color: AppColors.dorado.withOpacity(0.3)),
-            ),
-            child: Row(
-              children: [
-                Container(width: 20, color: AppColors.granate),
-                const SizedBox(width: 4),
-                Text('3 2 2 2', style: AppType.mono.copyWith(color: AppColors.dorado, fontSize: 16)),
-                const Spacer(),
-              ],
-            ),
-          ),
-          const SizedBox(height: Sp.md),
-          // Falsa Zampoña
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+        ),
+        child: SafeArea(
+          child: Column(
             children: [
-              for (int i = 1; i <= 5; i++)
-                Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: 28, height: 28,
-                  decoration: const BoxDecoration(shape: BoxShape.circle, gradient: AppColors.gradienteGranate),
-                  alignment: Alignment.center,
-                  child: Text('$i', style: const TextStyle(color: AppColors.dorado, fontSize: 10, fontWeight: FontWeight.bold)),
-                ),
-            ],
-          ),
-          const SizedBox(height: Sp.md),
-          // Falsos controles
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.play_arrow_rounded, color: AppColors.dorado, size: 30),
-              const SizedBox(width: Sp.md),
-              Container(width: 100, height: 4, color: Colors.white24),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MockupEventos extends StatelessWidget {
-  const _MockupEventos();
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      padding: const EdgeInsets.all(Sp.md),
-      child: Column(
-        children: [
-          // Falso mapa
-          Container(
-            height: 100,
-            decoration: BoxDecoration(
-              color: Colors.blueGrey.withOpacity(0.2),
-              borderRadius: Rad.rMd,
-              border: Border.all(color: Colors.white12),
-            ),
-            child: const Center(child: Icon(Icons.location_on, color: AppColors.granate, size: 30)),
-          ),
-          const SizedBox(height: Sp.md),
-          // Falsa tarjeta de evento
-          Container(
-            padding: const EdgeInsets.all(Sp.sm),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.05),
-              borderRadius: Rad.rMd,
-              border: Border.all(color: AppColors.dorado.withOpacity(0.3)),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 40, height: 40,
-                  decoration: BoxDecoration(gradient: AppColors.gradienteGranate, borderRadius: Rad.rSm),
-                  alignment: Alignment.center,
-                  child: const Text('15', style: TextStyle(color: AppColors.dorado, fontWeight: FontWeight.bold, fontSize: 16)),
-                ),
-                const SizedBox(width: Sp.md),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(22, 10, 18, 8),
+                child: Row(
                   children: [
-                    Text('Fiesta Patronal', style: AppType.subtitle.copyWith(color: Colors.white, fontSize: 13)),
-                    Row(
-                      children: [
-                        const Icon(Icons.wb_sunny, color: Colors.orange, size: 12),
-                        const SizedBox(width: 4),
-                        Text('22°C · Despejado', style: AppType.captionXs.copyWith(color: Colors.white54, fontSize: 10)),
-                      ],
-                    ),
+                    const Icon(Icons.music_note_rounded, color: AppColors.dorado, size: 25),
+                    const SizedBox(width: 8),
+                    const Expanded(child: Text('ALLIN KAWSAY', style: TextStyle(color: AppColors.dorado, fontWeight: FontWeight.w800, letterSpacing: 2))),
+                    TextButton(onPressed: () => Navigator.pop(context), child: const Text('SALTAR', style: TextStyle(color: Colors.white70, letterSpacing: 1))),
                   ],
                 ),
-              ],
-            ),
+              ),
+              Expanded(
+                child: PageView.builder(
+                  controller: _controller,
+                  itemCount: _pages.length,
+                  onPageChanged: (i) => setState(() => _index = i),
+                  itemBuilder: (context, i) => _buildPage(_pages[i]),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 26),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(_pages.length, (i) => AnimatedContainer(
+                        duration: const Duration(milliseconds: 250),
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        width: i == _index ? 28 : 7,
+                        height: 7,
+                        decoration: BoxDecoration(color: i == _index ? AppColors.dorado : Colors.white30, borderRadius: BorderRadius.circular(20)),
+                      )),
+                    ),
+                    const SizedBox(height: 20),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 54,
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(backgroundColor: AppColors.dorado, foregroundColor: AppColors.granateOscuro, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17))),
+                        onPressed: _next,
+                        child: Text(_index == _pages.length - 1 ? 'COMENZAR A EXPLORAR' : 'CONTINUAR', style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1)),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text('${_index + 1} DE ${_pages.length}', style: const TextStyle(color: Colors.white54, fontSize: 11, letterSpacing: 2)),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
+
+  Widget _buildPage(_TutorialPageData data) {
+    return LayoutBuilder(builder: (context, constraints) {
+      return SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(26, 14, 26, 8),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight - 22),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 190,
+                height: 190,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withOpacity(0.07),
+                  border: Border.all(color: AppColors.dorado.withOpacity(0.55), width: 1.4),
+                  boxShadow: [BoxShadow(color: AppColors.dorado.withOpacity(0.12), blurRadius: 45, spreadRadius: 8)],
+                ),
+                child: Icon(data.icon, size: 86, color: AppColors.dorado),
+              ),
+              const SizedBox(height: 34),
+              Text(data.eyebrow, style: const TextStyle(color: AppColors.dorado, fontWeight: FontWeight.w800, letterSpacing: 3, fontSize: 11)),
+              const SizedBox(height: 12),
+              Text(data.title, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 29, height: 1.12)),
+              const SizedBox(height: 14),
+              Text(data.description, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 15, height: 1.55)),
+              const SizedBox(height: 26),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(color: Colors.white.withOpacity(0.08), borderRadius: BorderRadius.circular(22), border: Border.all(color: Colors.white.withOpacity(0.12))),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: data.bullets.map((item) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 7),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      const Icon(Icons.check_circle_rounded, color: AppColors.dorado, size: 19),
+                      const SizedBox(width: 11),
+                      Expanded(child: Text(item, style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.35))),
+                    ]),
+                  )).toList(),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    });
+  }
+}
+
+class _TutorialPageData {
+  final IconData icon;
+  final String eyebrow;
+  final String title;
+  final String description;
+  final List<String> bullets;
+  const _TutorialPageData({required this.icon, required this.eyebrow, required this.title, required this.description, required this.bullets});
 }

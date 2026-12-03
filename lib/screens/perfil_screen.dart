@@ -18,6 +18,7 @@ import '../widgets/social_buttons.dart';
 import 'admin/admin_dashboard_screen.dart';
 import 'compartir_app_screen.dart';
 import 'creditos_screen.dart';
+import 'tutoriales_screen.dart';
 
 class PerfilScreen extends StatefulWidget {
   final String nombreUsuario;
@@ -132,6 +133,15 @@ class _PerfilScreenState extends State<PerfilScreen> {
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const CreditosScreen()),
+                ),
+              ),
+              PerfilMenuItem(
+                icono: Icons.menu_book_outlined,
+                titulo: 'Tutoriales y ayuda',
+                subtitulo: 'Aprende a usar la app e instalarla',
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const TutorialesScreen()),
                 ),
               ),
               PerfilMenuItem(
