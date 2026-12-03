@@ -30,6 +30,8 @@ class CancionTabInfo extends StatelessWidget {
               _fila(Icons.person, 'Autor', cancion.autor.isEmpty ? '—' : cancion.autor, onSurface),
               _fila(Icons.category, 'Tipo', cancion.tipo == 'original' ? 'Original' : 'Adaptación', onSurface),
               _fila(Icons.graphic_eq, 'Ritmo', cancion.ritmo.isEmpty ? '—' : cancion.ritmo, onSurface),
+              _fila(Icons.place_outlined, 'Lugar', cancion.region.isEmpty ? '—' : cancion.region, onSurface),
+              _fila(Icons.groups_outlined, 'Interpretado por', cancion.agrupacionInterprete.isEmpty ? '—' : cancion.agrupacionInterprete, onSurface),
               _fila(Icons.play_arrow, 'Reproducciones', '${cancion.reproducciones}', onSurface),
               _fila(
                 cancion.audioUrl.isEmpty ? Icons.music_off : Icons.audiotrack,
