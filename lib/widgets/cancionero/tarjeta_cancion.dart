@@ -68,7 +68,9 @@ class TarjetaCancion extends StatelessWidget {
                     Text('Interpretado por: ${cancion.agrupacionInterprete}', style: AppType.captionXs.copyWith(color: onSurface.withOpacity(0.62)), maxLines: 1, overflow: TextOverflow.ellipsis),
                   ],
                   const SizedBox(height: Sp.sm),
-                  Row(
+                  Wrap(
+                    spacing: 4,
+                    runSpacing: 4,
                     children: [
                       if (cancion.audioUrl.isEmpty) ...[
                         const AppBadge(label: 'Sin Audio Aún', icon: Icons.music_off, variant: AppBadgeVariant.neutral),
