@@ -58,11 +58,15 @@ class TarjetaCancion extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${cancion.ritmo}${cancion.autor.isNotEmpty ? ' · ${cancion.autor}' : ''}',
+                    '${cancion.tipo == 'original' ? 'Original' : 'Adaptación'}${cancion.autor.isNotEmpty ? ' · ${cancion.autor}' : ''}',
                     style: AppType.captionXs.copyWith(color: onSurface.withOpacity(0.55)),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
+                  if (cancion.agrupacionInterprete.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text('Interpretado por: ${cancion.agrupacionInterprete}', style: AppType.captionXs.copyWith(color: onSurface.withOpacity(0.62)), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ],
                   const SizedBox(height: Sp.sm),
                   Row(
                     children: [
