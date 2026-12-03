@@ -4,6 +4,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../design/design.dart';
 import '../models/bloque_audio.dart';
@@ -42,6 +44,9 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
   final _autorCtrl = TextEditingController();
   final _ritmoCtrl = TextEditingController();
   final _regionCtrl = TextEditingController();
+  final _agrupacionCtrl = TextEditingController();
+  final AudioPlayer _previewPlayer = AudioPlayer();
+  List<String> _agrupacionesGuardadas = [];
   final _tagsCtrl = TextEditingController();
   final _videoCtrl = TextEditingController();
 
@@ -63,6 +68,7 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
   @override
   void initState() {
     super.initState();
+    _cargarAgrupaciones();
     CategoriaService().listar().listen((lista) {
       if (mounted) setState(() { _categorias = lista; _cargandoCategorias = false; });
     });
@@ -73,6 +79,7 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
       _autorCtrl.text = c.autor;
       _ritmoCtrl.text = c.ritmo;
       _regionCtrl.text = c.region;
+      _agrupacionCtrl.text = c.agrupacionInterprete;
       _tagsCtrl.text = c.tags.join(', ');
       _videoCtrl.text = c.videoUrl;
       _tipo = c.tipo;
@@ -84,6 +91,32 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
       _setlist = c.setlist.map((b) => b.copy()).toList();
     }
     if (_letras.isEmpty) _letras.add(Letra());
+  }
+
+  Future<void> _cargarAgrupaciones() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _agrupacionesGuardadas = prefs.getStringList('agrupaciones_interpretes') ?? []);
+  }
+
+  Future<void> _guardarAgrupacionUsada() async {
+    final nombre = _agrupacionCtrl.text.trim();
+    if (nombre.isEmpty) return;
+    final prefs = await SharedPreferences.getInstance();
+    final lista = prefs.getStringList('agrupaciones_interpretes') ?? [];
+    if (!lista.any((x) => x.toLowerCase() == nombre.toLowerCase())) {
+      lista.add(nombre);
+      lista.sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+      await prefs.setStringList('agrupaciones_interpretes', lista);
+    }
+  }
+
+  @override
+  void dispose() {
+    _tituloCtrl.dispose(); _autorCtrl.dispose(); _ritmoCtrl.dispose();
+    _regionCtrl.dispose(); _agrupacionCtrl.dispose(); _tagsCtrl.dispose(); _videoCtrl.dispose();
+    _previewPlayer.dispose();
+    super.dispose();
   }
 
   Future<void> _subirImagen() async {
@@ -116,6 +149,7 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
       tipo: _tipo, 
       ritmo: _ritmoCtrl.text, 
       region: _regionCtrl.text, 
+      agrupacionInterprete: _agrupacionCtrl.text,
       numerofonia: '', 
       estrofas: _estrofas, 
       letra: '', 
@@ -136,9 +170,10 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _guardando = true);
     try {
+      await _guardarAgrupacionUsada();
       final user = FirebaseAuth.instance.currentUser!;
       final c = Cancion(
-        id: widget.cancion?.id ?? '', titulo: _tituloCtrl.text.trim(), autor: _autorCtrl.text.trim(), tipo: _tipo, ritmo: _ritmoCtrl.text.trim(), region: _regionCtrl.text.trim(), numerofonia: '', estrofas: _estrofas, letra: _letras.map((l) => l.texto).join('\n\n'), letras: _letras, setlist: _setlist, imagenUrl: _imagenUrl ?? '', audioUrl: _audioUrl ?? '', videoUrl: _videoCtrl.text.trim(), descripcion: '', tags: _tagsCtrl.text.split(',').map((t) => t.trim()).where((t) => t.isNotEmpty).toList(), categoriaId: _categoriaId, creadoPor: widget.cancion?.creadoPor ?? widget.borrador?.creadoPor ?? user.uid, creadorNombre: widget.cancion?.creadorNombre ?? widget.borrador?.creadorNombre ?? user.displayName ?? 'Admin', reproducciones: widget.cancion?.reproducciones ?? 0,
+        id: widget.cancion?.id ?? '', titulo: _tituloCtrl.text.trim(), autor: _autorCtrl.text.trim(), tipo: _tipo, ritmo: _ritmoCtrl.text.trim(), region: _regionCtrl.text.trim(), agrupacionInterprete: _agrupacionCtrl.text.trim(), numerofonia: '', estrofas: _estrofas, letra: _letras.map((l) => l.texto).join('\n\n'), letras: _letras, setlist: _setlist, imagenUrl: _imagenUrl ?? '', audioUrl: _audioUrl ?? '', videoUrl: _videoCtrl.text.trim(), descripcion: '', tags: _tagsCtrl.text.split(',').map((t) => t.trim()).where((t) => t.isNotEmpty).toList(), categoriaId: _categoriaId, creadoPor: widget.cancion?.creadoPor ?? widget.borrador?.creadoPor ?? user.uid, creadorNombre: widget.cancion?.creadorNombre ?? widget.borrador?.creadorNombre ?? user.displayName ?? 'Admin', reproducciones: widget.cancion?.reproducciones ?? 0,
       );
       if (widget.cancion == null) { await CancionService().agregar(c); } else { await CancionService().actualizar(widget.cancion!.id, c.toMapEditar()); }
       if (mounted) Navigator.pop(context, true);
@@ -158,7 +193,7 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
           padding: const EdgeInsets.all(Sp.lg),
           children: [
             CancionFormBasico(
-              tituloCtrl: _tituloCtrl, autorCtrl: _autorCtrl, ritmoCtrl: _ritmoCtrl, regionCtrl: _regionCtrl, tagsCtrl: _tagsCtrl,
+              tituloCtrl: _tituloCtrl, autorCtrl: _autorCtrl, ritmoCtrl: _ritmoCtrl, regionCtrl: _regionCtrl, agrupacionCtrl: _agrupacionCtrl, agrupacionesGuardadas: _agrupacionesGuardadas, tagsCtrl: _tagsCtrl,
               tipo: _tipo, onTipoChanged: (v) => setState(() => _tipo = v),
               categoriaId: _categoriaId, categorias: _categorias, cargandoCategorias: _cargandoCategorias, onCategoriaChanged: (v) => setState(() => _categoriaId = v ?? ''),
             ),
@@ -206,7 +241,9 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
               subiendoImagen: _subiendoImagen, subiendoAudio: _subiendoAudio,
               onSubirImagen: _subirImagen, onSubirAudio: _subirAudio,
               onLimpiarImagen: () => setState(() => _imagenUrl = null),
-              onLimpiarAudio: () => setState(() { _audioUrl = null; _setlist = []; }),
+              onLimpiarAudio: () { _previewPlayer.stop(); setState(() { _audioUrl = null; _audioNombre = null; _setlist = []; }); },
+              onPreviewAudio: () async { if (_previewPlayer.playing) { await _previewPlayer.pause(); } else if (_audioUrl != null) { if (_previewPlayer.audioSource == null) await _previewPlayer.setUrl(_audioUrl!); await _previewPlayer.play(); } },
+              audioReproduciendo: _previewPlayer.playing,
               videoCtrl: _videoCtrl,
             ),
             const SizedBox(height: Sp.md),
