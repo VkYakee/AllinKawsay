@@ -196,11 +196,18 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
       if (_previewSourceKey != sourceKey) {
         await _previewPlayer.stop();
         if (usarArchivoLocal) {
-          await _previewPlayer.setFilePath(localPath!);
+          try {
+            await _previewPlayer.setFilePath(localPath!);
+            _previewSourceKey = sourceKey;
+          } catch (_) {
+            // Si el temporal ya no está disponible, reproduce desde Cloudinary.
+            await _previewPlayer.setUrl(_audioUrl!);
+            _previewSourceKey = 'url:$_audioUrl';
+          }
         } else {
           await _previewPlayer.setUrl(_audioUrl!);
+          _previewSourceKey = sourceKey;
         }
-        _previewSourceKey = sourceKey;
       }
 
       if (_previewPlayer.processingState == ProcessingState.completed) {
