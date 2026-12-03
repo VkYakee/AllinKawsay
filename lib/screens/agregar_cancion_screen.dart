@@ -1,5 +1,6 @@
 // lib/screens/agregar_cancion_screen.dart
 import 'dart:io';
+import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -46,6 +47,7 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
   final _regionCtrl = TextEditingController();
   final _agrupacionCtrl = TextEditingController();
   final AudioPlayer _previewPlayer = AudioPlayer();
+  late final StreamSubscription<PlayerState> _previewSubscription;
   List<String> _agrupacionesGuardadas = [];
   final _tagsCtrl = TextEditingController();
   final _videoCtrl = TextEditingController();
@@ -69,6 +71,7 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
   void initState() {
     super.initState();
     _cargarAgrupaciones();
+    _previewSubscription = _previewPlayer.playerStateStream.listen((_) { if (mounted) setState(() {}); });
     CategoriaService().listar().listen((lista) {
       if (mounted) setState(() { _categorias = lista; _cargandoCategorias = false; });
     });
@@ -115,6 +118,7 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
   void dispose() {
     _tituloCtrl.dispose(); _autorCtrl.dispose(); _ritmoCtrl.dispose();
     _regionCtrl.dispose(); _agrupacionCtrl.dispose(); _tagsCtrl.dispose(); _videoCtrl.dispose();
+    _previewSubscription.cancel();
     _previewPlayer.dispose();
     super.dispose();
   }
