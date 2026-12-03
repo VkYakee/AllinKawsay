@@ -196,7 +196,7 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
       if (_previewSourceKey != sourceKey) {
         await _previewPlayer.stop();
         if (usarArchivoLocal) {
-          await _previewPlayer.setFilePath(localPath);
+          await _previewPlayer.setFilePath(localPath!);
         } else {
           await _previewPlayer.setUrl(_audioUrl!);
         }
