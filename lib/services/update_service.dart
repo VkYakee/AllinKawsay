@@ -42,7 +42,7 @@ class UpdateService {
         ? '⚠️ Actualización obligatoria. Actualizá para seguir usando la app.'
         : '📲 Hay una nueva versión disponible. Tocá para actualizar.';
     OneSignalService.enviarATodos(
-      titulo: '🚀 Nueva versión v${info.version}.${info.build}',
+      titulo: '🚀 Nueva versión v${info.displayVersion}',
       mensaje: mensaje,
       datos: {
         'tipo': 'actualizacion',

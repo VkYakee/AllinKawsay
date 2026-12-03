@@ -222,7 +222,7 @@ jobs:
         run: |
           RUN=${{ github.run_number }}
           VERSION=${{ steps.version.outputs.version }}
-          TAG="v${VERSION}-build-${RUN}"
+          TAG="v${VERSION}.${RUN}"
           APK="build/app/outputs/flutter-apk/AllinKawsay.apk"
           SIZE=$(stat -c%s $APK)
           SIZE_MB=$(awk "BEGIN {printf \"%.2f\", $SIZE/1048576}")
@@ -233,7 +233,8 @@ jobs:
           cat > /tmp/notas.md <<EOF
           ${EMOJI} **${TIPO}**
 
-          - **Versión de la app:** ${VERSION}\n          - **Build interno:** ${RUN}
+          - **Versión de la app:** ${VERSION}
+          - **Build interno:** ${RUN}
           - **Build number:** ${RUN}
           - **Tamaño:** ${SIZE_MB} MB
           - **Commit:** ${{ github.sha }}

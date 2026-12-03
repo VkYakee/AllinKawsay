@@ -28,7 +28,11 @@ class ReleaseInfo {
 
   bool get tieneApk => urlApk.isNotEmpty;
   String get tamanoMb => (tamanoBytes / 1048576).toStringAsFixed(2);
-  String get versionLegible => tag.startsWith('v') ? tag.substring(1) : tag;
+  String get versionLegible {
+    final raw = tag.startsWith('v') ? tag.substring(1) : tag;
+    final parts = raw.split('.');
+    return parts.length >= 3 ? parts.take(3).join('.') : raw;
+  }
 
   factory ReleaseInfo.fromJson(Map<String, dynamic> j) {
     final tag = (j['tag_name'] ?? '').toString();

@@ -23,13 +23,11 @@ class InfoVersion {
 
   bool esMasNueva(int buildActual) => build > buildActual;
 
-  /// Devuelve la versión sin el build interno.
-  /// Ej: "1.2.0.1.826" -> "1.2.0.1"
+  /// La versión pública siempre usa MAJOR.MINOR.PATCH.
+  /// El número de build se gestiona por separado.
   String get displayVersion {
     final partes = version.split('.');
-    if (partes.length >= 4) {
-      return partes.sublist(0, 4).join('.');
-    }
+    if (partes.length >= 3) return partes.sublist(0, 3).join('.');
     return version;
   }
 
