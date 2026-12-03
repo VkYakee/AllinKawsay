@@ -91,7 +91,7 @@ h2{font:700 1.35rem Manrope,sans-serif;margin:0 0 8px}.intro{color:var(--muted);
    const url=fields.url&&fields.url.stringValue;
    const build=fields.build&&Number(fields.build.integerValue);
    const versionValue=fields.version&&fields.version.stringValue;
-   if(!url||!Number.isFinite(build)||build<=0||!/^https:\\/\\/github\\.com\\/VkYakee\\/AllinKawsay\\/releases\\/download\\//i.test(url))throw new Error('invalid-approved-release');
+   if(!url||!Number.isFinite(build)||build<=0||!/^https:\/\/github\.com\/VkYakee\/AllinKawsay\/releases\/download\//i.test(url))throw new Error('invalid-approved-release');
    apkUrl=url;
    apkReady=true;
    version.textContent='Versión aprobada: '+(versionValue||'disponible');
