@@ -13,6 +13,8 @@ class CancionFormMedia extends StatelessWidget {
   final VoidCallback onSubirAudio;
   final VoidCallback onLimpiarImagen;
   final VoidCallback onLimpiarAudio;
+  final VoidCallback onPreviewAudio;
+  final bool audioReproduciendo;
   final TextEditingController videoCtrl;
 
   const CancionFormMedia({
@@ -26,6 +28,8 @@ class CancionFormMedia extends StatelessWidget {
     required this.onSubirAudio,
     required this.onLimpiarImagen,
     required this.onLimpiarAudio,
+    required this.onPreviewAudio,
+    required this.audioReproduciendo,
     required this.videoCtrl,
   });
 
@@ -57,7 +61,9 @@ class CancionFormMedia extends StatelessWidget {
                   const Icon(Icons.audiotrack, color: AppColors.granate),
                   const SizedBox(width: Sp.sm),
                   Expanded(child: Text(audioNombre ?? 'Audio cargado', style: AppType.caption, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                  IconButton(icon: const Icon(Icons.close, size: 20), onPressed: onLimpiarAudio),
+                  IconButton(tooltip: audioReproduciendo ? 'Pausar audio' : 'Reproducir audio', icon: Icon(audioReproduciendo ? Icons.pause_circle_filled : Icons.play_circle_fill, color: AppColors.granate, size: 30), onPressed: onPreviewAudio),
+                  IconButton(tooltip: 'Reemplazar audio', icon: const Icon(Icons.drive_file_rename_outline, color: AppColors.granate), onPressed: subiendoAudio ? null : onSubirAudio),
+                  IconButton(tooltip: 'Quitar audio', icon: const Icon(Icons.close, size: 20), onPressed: onLimpiarAudio),
                 ],
               ),
             )
