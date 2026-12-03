@@ -93,7 +93,7 @@ h2{font:700 1.35rem Manrope,sans-serif;margin:0 0 8px}.intro{color:var(--muted);
    const versionValue=fields.version&&fields.version.stringValue;
    if(!url||!Number.isFinite(build)||build<=0)throw new Error('invalid-approved-release');
    const approvedUrl=new URL(url);
-   const match=approvedUrl.pathname.match(/^\/VkYakee\/AllinKawsay\/releases\/download\/v?(\d+\\.\d+\\.\d+)\\.(\d+)\/AllinKawsay\\.apk$/);
+   const match=approvedUrl.pathname.match(/^\/VkYakee\/AllinKawsay\/releases\/download\/v?(\d+\.\d+\.\d+)\.(\d+)\/AllinKawsay\.apk$/);
    if(approvedUrl.protocol!=='https:'||approvedUrl.hostname!=='github.com'||approvedUrl.search||approvedUrl.hash||!match)throw new Error('invalid-approved-release');
    if(Number(match[2])!==build||!versionValue||match[1]!==versionValue)throw new Error('approved-release-metadata-mismatch');
    apkUrl=approvedUrl.href;
