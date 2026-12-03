@@ -1,12 +1,31 @@
 // lib/widgets/comunes/mini_player.dart
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../models/cancion.dart';
+import '../../screens/cancion_detalle_screen.dart';
 import '../../design/design.dart';
 import '../../services/player_service.dart';
 import '../../theme/colors.dart';
 
 class MiniPlayer extends StatelessWidget {
   const MiniPlayer({super.key});
+
+  Future<void> _abrirDetalle(BuildContext context, PlayerService service, EstadoPlayer estado) async {
+    final id = estado.cancionId;
+    if (id == null) return;
+    Cancion? cancion;
+    final cola = service.cola;
+    for (final item in cola) { if (item.id == id) { cancion = item; break; } }
+    if (cancion == null) {
+      final doc = await FirebaseFirestore.instance.collection('canciones').doc(id).get();
+      if (!doc.exists || !context.mounted) return;
+      cancion = Cancion.fromDoc(doc);
+    }
+    if (!context.mounted) return;
+    final canciones = cola.isNotEmpty ? cola : <Cancion>[cancion];
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => CancionDetalleScreen(cancion: cancion!, cola: canciones)));
+  }
 
   String _tiempo(Duration d) {
     final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
@@ -27,7 +46,12 @@ class MiniPlayer extends StatelessWidget {
             borderRadius: Rad.rLg,
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-              child: Container(
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: Rad.rLg,
+                  onTap: () => _abrirDetalle(context, service, estado),
+                  child: Container(
                 padding: const EdgeInsets.fromLTRB(Sp.md, 6, Sp.sm, 4),
                 decoration: BoxDecoration(
                   color: AppColors.granateOscuro.withOpacity(0.92),
@@ -80,6 +104,8 @@ class MiniPlayer extends StatelessWidget {
                     },
                   ),
                 ]),
+                  ),
+                ),
               ),
             ),
           ),
