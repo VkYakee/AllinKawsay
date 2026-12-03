@@ -135,9 +135,10 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
     if (res == null || res.files.single.path == null) return;
     setState(() => _subiendoAudio = true);
     try {
+      await _previewPlayer.stop();
       _audioUrl = await StorageService().subirAudio(File(res.files.single.path!), widget.cancion?.id ?? 'nueva');
       _audioNombre = res.files.single.name;
-    } finally { setState(() => _subiendoAudio = false); }
+    } finally { if (mounted) setState(() => _subiendoAudio = false); }
   }
 
   Future<void> _abrirSetlist() async {
@@ -242,7 +243,7 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
               onSubirImagen: _subirImagen, onSubirAudio: _subirAudio,
               onLimpiarImagen: () => setState(() => _imagenUrl = null),
               onLimpiarAudio: () { _previewPlayer.stop(); setState(() { _audioUrl = null; _audioNombre = null; _setlist = []; }); },
-              onPreviewAudio: () async { if (_previewPlayer.playing) { await _previewPlayer.pause(); } else if (_audioUrl != null) { if (_previewPlayer.audioSource == null) await _previewPlayer.setUrl(_audioUrl!); await _previewPlayer.play(); } },
+              onPreviewAudio: () async { if (_previewPlayer.playing) { await _previewPlayer.pause(); } else if (_audioUrl != null) { if (_previewPlayer.processingState == ProcessingState.idle) await _previewPlayer.setUrl(_audioUrl!); await _previewPlayer.play(); } if (mounted) setState(() {}); },
               audioReproduciendo: _previewPlayer.playing,
               videoCtrl: _videoCtrl,
             ),
