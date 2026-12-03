@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/info_version.dart';
 import '../version_build.dart';
 import 'onesignal_service.dart';
+import 'usuario_service.dart';
 
 class UpdateService {
   static final _db = FirebaseFirestore.instance;
@@ -32,6 +33,19 @@ class UpdateService {
   static int get buildInstalado => VersionBuild.build;
 
   static Future<void> aprobar(InfoVersion info) async {
+    final usuario = await UsuarioService().miUsuarioActual();
+    if (usuario == null || usuario.baneado || !usuario.esAdmin) {
+      throw Exception('Solo un administrador o desarrollador puede aprobar versiones.');
+    }
+    final uri = Uri.tryParse(info.url);
+    if (info.build <= 0 ||
+        info.version.trim().isEmpty ||
+        uri == null ||
+        uri.scheme != 'https' ||
+        uri.host != 'github.com' ||
+        !uri.path.startsWith('/VkYakee/AllinKawsay/releases/download/')) {
+      throw Exception('El enlace del APK no corresponde a un Release válido de Allin Kawsay.');
+    }
     await _db
         .collection('config')
         .doc(_docId)
