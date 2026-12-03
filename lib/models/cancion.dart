@@ -181,6 +181,7 @@ class Cancion {
       'tipo': tipo,
       'ritmo': ritmo,
       'region': region,
+      'agrupacionInterprete': agrupacionInterprete,
       'numerofonia': numerofonia,
       'estrofas': estrofas.map((e) => e.toMap()).toList(),
       'letra': finales.map((l) => l.texto).join('\n\n'),
