@@ -29,6 +29,7 @@ class Cancion {
   final String tipo;
   final String ritmo;
   final String region;
+  final String agrupacionInterprete;
   final String numerofonia;
   final List<EstrofaNumerofonia> estrofas;
   final String letra; // legacy: texto plano combinado
@@ -52,6 +53,7 @@ class Cancion {
     required this.tipo,
     required this.ritmo,
     required this.region,
+    this.agrupacionInterprete = '',
     required this.numerofonia,
     required this.estrofas,
     required this.letra,
@@ -116,7 +118,8 @@ class Cancion {
       autor: d['autor'] ?? '',
       tipo: d['tipo'] ?? 'original',
       ritmo: d['ritmo'] ?? '',
-      region: d['region'] ?? '',
+      region: d['region'] ?? d['lugar'] ?? '',
+      agrupacionInterprete: d['agrupacionInterprete'] ?? '',
       numerofonia: d['numerofonia'] ?? '',
       estrofas: lista,
       letra: (d['letra'] ?? '') as String,
@@ -151,6 +154,7 @@ class Cancion {
       'tipo': tipo,
       'ritmo': ritmo,
       'region': region,
+      'agrupacionInterprete': agrupacionInterprete,
       'numerofonia': numerofonia,
       'estrofas': estrofas.map((e) => e.toMap()).toList(),
       'letra': finales.map((l) => l.texto).join('\n\n'),
