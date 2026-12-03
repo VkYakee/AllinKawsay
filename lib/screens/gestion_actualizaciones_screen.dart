@@ -45,27 +45,6 @@ class _GestionActualizacionesScreenState extends State<GestionActualizacionesScr
     }
   }
 
-  Future<void> _promoverRelease(ReleaseInfo r) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('Promover a Release'),
-        content: Text('¿Convertir ${r.tag} en un release estable? Los administradores podrán aprobarlo.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Promover')),
-        ],
-      ),
-    );
-    if (ok == true) {
-      final success = await GithubService.promoverAEstable(r.id);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(success ? 'Promovido con éxito' : 'Error al promover')));
-        if (success) _cargar();
-      }
-    }
-  }
-
   Future<void> _aprobarRelease(ReleaseInfo r) async {
     if (r.urlApk.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Este release aún no tiene un APK adjunto.')));
