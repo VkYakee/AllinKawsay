@@ -65,7 +65,7 @@ class UpdateService {
       },
     );
     if (response.statusCode != 200) {
-      throw Exception('No se pudo verificar el Release en GitHub (\${response.statusCode}).');
+      throw Exception('No se pudo verificar el Release en GitHub (${response.statusCode}).');
     }
     final release = jsonDecode(response.body) as Map<String, dynamic>;
     if (release['draft'] == true || release['tag_name'] != tag) {
@@ -86,7 +86,7 @@ class UpdateService {
         ? 'Actualización obligatoria. Actualiza para seguir usando la app.'
         : 'Hay una nueva versión disponible. Ya puedes actualizar.';
     OneSignalService.enviarATodos(
-      titulo: 'Nueva versión v\${info.displayVersion}',
+      titulo: 'Nueva versión v${info.displayVersion}',
       mensaje: mensaje,
       datos: {'tipo': 'actualizacion', 'build': info.build, 'version': info.version},
     );
