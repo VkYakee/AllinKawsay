@@ -3,13 +3,17 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../models/timing_letra.dart';
-import '../../models/timing_zampona.dart';\nimport '../../models/timing_numerofonia.dart';
+import '../../models/timing_zampona.dart';
+import '../../models/timing_numerofonia.dart';
+import '../../models/timing_numerofonia.dart';
 
 class TimelineEditor extends StatefulWidget {
   final Duration duracionTotal;
   final Duration posicion;
   final List<TimingLetra> letras;
-  final List<TimingZampona> zampona;\n  final List<TimingNumerofonia> tabla;\n  final TimingNumerofonia? tablaSeleccionada;
+  final List<TimingZampona> zampona;
+  final List<TimingNumerofonia> tabla;
+  final TimingNumerofonia? tablaSeleccionada;
   final double pixelsPerSecond;
   final TimingLetra? letraSeleccionada;
   final TimingZampona? zamponaSeleccionada;
@@ -21,7 +25,9 @@ class TimelineEditor extends StatefulWidget {
   final ValueChanged<TimingLetra> onSeleccionarLetra;
   final ValueChanged<TimingZampona> onSeleccionarZampona;
   final ValueChanged<TimingLetra> onActualizarLetra;
-  final ValueChanged<TimingZampona> onActualizarZampona;\n  final ValueChanged<TimingNumerofonia> onSeleccionarTabla;\n  final ValueChanged<TimingNumerofonia> onActualizarTabla;
+  final ValueChanged<TimingZampona> onActualizarZampona;
+  final ValueChanged<TimingNumerofonia> onSeleccionarTabla;
+  final ValueChanged<TimingNumerofonia> onActualizarTabla;
   final VoidCallback onAgregarLetra;
   final VoidCallback onReintentarWaveform;
 
@@ -30,13 +36,17 @@ class TimelineEditor extends StatefulWidget {
     required this.duracionTotal,
     required this.posicion,
     required this.letras,
-    required this.zampona,\n    this.tabla = const [],\n    this.tablaSeleccionada,
+    required this.zampona,
+    this.tabla = const [],
+    this.tablaSeleccionada,
     required this.pixelsPerSecond,
     required this.onSeek,
     required this.onSeleccionarLetra,
     required this.onSeleccionarZampona,
     required this.onActualizarLetra,
-    required this.onActualizarZampona,\n    required this.onSeleccionarTabla,\n    required this.onActualizarTabla,
+    required this.onActualizarZampona,
+    required this.onSeleccionarTabla,
+    required this.onActualizarTabla,
     required this.onAgregarLetra,
     required this.onReintentarWaveform,
     this.letraSeleccionada,
@@ -219,6 +229,7 @@ class _TimelineEditorState extends State<TimelineEditor> {
                       height: 56,
                       child: _buildTrackZampona(),
                     ),
+                    Positioned(top: 194, left: 0, right: 0, height: 48, child: _buildTrackTabla()),
                     Positioned(
                       top: 0,
                       bottom: 0,

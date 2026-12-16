@@ -11,7 +11,8 @@ import '../models/cancion.dart';
 import '../models/numerofonia.dart';
 import '../models/timing_cancion.dart';
 import '../models/timing_letra.dart';
-import '../models/timing_zampona.dart';\nimport '../models/timing_numerofonia.dart';
+import '../models/timing_zampona.dart';
+import '../models/timing_numerofonia.dart';
 import '../models/zampona_nota.dart';
 import '../services/player_service.dart';
 import '../services/timing_service.dart';
@@ -73,7 +74,8 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
   CeldaActiva? _celdaActiva;
   String? _notaSonando;
   int _lineaLetraActiva = 0;
-  TimingLetra? _letraTimingActiva;\n  TimingNumerofonia? _tablaActiva;
+  TimingLetra? _letraTimingActiva;
+  TimingNumerofonia? _tablaActiva;
   TimingCancion _timing = const TimingCancion();
   String? _errorTiming;
   
@@ -101,7 +103,11 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
         final tag = MediaItem(id: 'ensayo_${widget.cancion.id}', title: 'Ensayo: ${widget.cancion.titulo}', artist: 'Allin Kawsay');
         await _player.setAudioSource(AudioSource.uri(Uri.parse(widget.cancion.audioUrl), tag: tag));
         
-        _subPos = _player.createPositionStream(\n          steps: 120,\n          minPeriod: const Duration(milliseconds: 8),\n          maxPeriod: const Duration(milliseconds: 24),\n        ).listen((p) {
+        _subPos = _player.createPositionStream(
+          steps: 120,
+          minPeriod: const Duration(milliseconds: 8),
+          maxPeriod: const Duration(milliseconds: 24),
+        ).listen((p) {
           _pos = p;
           _actualizarEstado();
         });
@@ -129,7 +135,8 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
           ..sort((a, b) => a.inicio.compareTo(b.inicio)),
       );
     } catch (e, stackTrace) {
-      debugPrint('Error al cargar timing de ensayo: $e\n$stackTrace');
+      debugPrint('Error al cargar timing de ensayo: $e
+$stackTrace');
       _errorTiming = 'No se pudieron cargar los timings guardados.';
     }
     if (_bloques.isEmpty) {
@@ -247,7 +254,19 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
       }
     }
 
-    final nuevaTabla = _tablaTimingEn(_pos);\n    if (nuevaTabla?.id != _tablaActiva?.id) {\n      _tablaActiva = nuevaTabla;\n      necesitaRedibujar = true;\n    }\n\n    final nuevaLetraTiming = _letraTimingEn(_pos);
+    final nuevaTabla = _tablaTimingEn(_pos);
+    if (nuevaTabla?.id != _tablaActiva?.id) {
+      _tablaActiva = nuevaTabla;
+      necesitaRedibujar = true;
+    }
+
+    final nuevaTabla = _tablaTimingEn(_pos);
+    if (nuevaTabla?.id != _tablaActiva?.id) {
+      _tablaActiva = nuevaTabla;
+      necesitaRedibujar = true;
+    }
+
+    final nuevaLetraTiming = _letraTimingEn(_pos);
     if (nuevaLetraTiming?.id != _letraTimingActiva?.id) {
       _letraTimingActiva = nuevaLetraTiming;
       necesitaRedibujar = true;
@@ -341,7 +360,6 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
 
   List<_NotaPartitura> _secuenciaNotasDelBloque(BloqueAudio bloque) {
     if (!bloque.tieneVisual) return [];
-    final estrofas = widget.cancion.estrofas.where((e) => !e.vacia).toList();
     if (bloque.estrofaRef < 0 || bloque.estrofaRef >= estrofas.length) return [];
     final estrofa = estrofas[bloque.estrofaRef];
     final notas = <_NotaPartitura>[];
@@ -390,7 +408,14 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
       ..sort((a, b) => a.inicioMs.compareTo(b.inicioMs));
   }
 
-  TimingNumerofonia? _tablaTimingEn(Duration posicion) {\n    for (final item in _timing.tabla) {\n      if (posicion >= item.inicio && posicion < item.fin) return item;\n    }\n    return null;\n  }\n\n  TimingLetra? _letraTimingEn(Duration posicion) {
+  TimingNumerofonia? _tablaTimingEn(Duration posicion) {
+    for (final item in _timing.tabla) {
+      if (posicion >= item.inicio && posicion < item.fin) return item;
+    }
+    return null;
+  }
+
+  TimingLetra? _letraTimingEn(Duration posicion) {
     for (final letra in _timing.letras) {
       if (posicion >= letra.inicio && posicion < letra.fin) {
         return letra;
@@ -403,12 +428,17 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
     if (_timing.letras.isNotEmpty) return _letraTimingActiva?.texto ?? '';
     final b = _bloqueActual >= 0 && _bloqueActual < _bloques.length ? _bloques[_bloqueActual] : null;
     if (b == null || !b.conLetra || !widget.cancion.tieneLetra) return '';
-    final lineas = widget.cancion.letras.first.texto.split('\n').where((l) => l.trim().isNotEmpty).toList();
+    final lineas = widget.cancion.letras.first.texto.split('
+').where((l) => l.trim().isNotEmpty).toList();
     if (lineas.isEmpty) return '';
     return lineas[_lineaLetraActiva.clamp(0, lineas.length - 1).toInt()];
   }
 
   List<EstrofaNumerofonia> get _estrofasAMostrar {
+    final estrofas = widget.cancion.estrofas.where((e) => !e.vacia).toList();
+    if (_tablaActiva != null && _tablaActiva!.estrofa >= 0 && _tablaActiva!.estrofa < estrofas.length) {
+      return [estrofas[_tablaActiva!.estrofa]];
+    }
     if (_bloqueActual < 0 || _bloqueActual >= _bloques.length) return [];
     final bloque = _bloques[_bloqueActual];
     if (!bloque.tieneVisual) return [];
@@ -455,7 +485,9 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
                             estrofas: _estrofasAMostrar,
                             escala: 1.2,
                             fondoOscuro: true,
-                            celdaActiva: _tablaActiva != null\n                                ? CeldaActiva(estrofa: 0, columna: _tablaActiva!.columna, esFila7: _tablaActiva!.esFila7, notaIndex: _tablaActiva!.notaIndex)\n                                : _celdaActiva,
+                            celdaActiva: _tablaActiva != null
+                                ? CeldaActiva(estrofa: 0, columna: _tablaActiva!.columna, esFila7: _tablaActiva!.esFila7, notaIndex: _tablaActiva!.notaIndex)
+                                : _celdaActiva,
                           ),
                         ),
                 ),

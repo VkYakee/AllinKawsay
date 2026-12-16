@@ -26,7 +26,8 @@ List<TimingLetra> extraerLineas(Cancion cancion) {
   final lineas = <TimingLetra>[];
 
   for (var estrofaIndex = 0; estrofaIndex < textos.length; estrofaIndex++) {
-    for (final linea in textos[estrofaIndex].split(RegExp(r'\r?\n'))) {
+    for (final linea in textos[estrofaIndex].split(RegExp(r'\r?
+'))) {
       final texto = linea.trim();
       if (texto.isEmpty) continue;
 
@@ -87,7 +88,11 @@ class _EditorTimingScreenState extends State<EditorTimingScreen> {
   final List<TimingCancion> _futuro = [];
 
   TimingLetra? _letraSel;
-  TimingZampona? _zamponaSel;\n  TimingNumerofonia? _tablaSel;\n  int _estrofaTabla = 0;
+  TimingZampona? _zamponaSel;
+  TimingNumerofonia? _tablaSel;
+  int _estrofaTabla = 0;
+  TimingNumerofonia? _tablaSel;
+  int _estrofaTabla = 0;
   bool _cargando = true;
   String? _errorCarga;
   List<double> _waveformSamples = const [];
@@ -133,7 +138,8 @@ class _EditorTimingScreenState extends State<EditorTimingScreen> {
         _errorWaveform = null;
       });
     } catch (error, stackTrace) {
-      debugPrint('Error al extraer forma de onda: $error\n$stackTrace');
+      debugPrint('Error al extraer forma de onda: $error
+$stackTrace');
       if (!mounted) return;
       setState(() {
         _errorWaveform = 'No se pudo extraer la forma de onda del audio.';
@@ -160,7 +166,8 @@ class _EditorTimingScreenState extends State<EditorTimingScreen> {
         _cargando = false;
       });
     } catch (error, stackTrace) {
-      debugPrint('Error al cargar timing: $error\n$stackTrace');
+      debugPrint('Error al cargar timing: $error
+$stackTrace');
       if (!mounted) return;
       setState(() {
         _errorCarga = 'No se pudo cargar el timing guardado.';
@@ -179,7 +186,8 @@ class _EditorTimingScreenState extends State<EditorTimingScreen> {
       unawaited(
         _timingService.guardar(widget.cancion.id, _timing).catchError(
           (Object error, StackTrace stackTrace) {
-            debugPrint('Error al guardar timing al cerrar: $error\n$stackTrace');
+            debugPrint('Error al guardar timing al cerrar: $error
+$stackTrace');
           },
         ),
       );
@@ -200,7 +208,8 @@ class _EditorTimingScreenState extends State<EditorTimingScreen> {
       try {
         await _player.play();
       } catch (error, stackTrace) {
-        debugPrint('Error al reproducir audio en editor: $error\n$stackTrace');
+        debugPrint('Error al reproducir audio en editor: $error
+$stackTrace');
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('No se pudo reproducir el audio.')),
@@ -531,7 +540,8 @@ class _EditorTimingScreenState extends State<EditorTimingScreen> {
       try {
         await _timingService.guardar(widget.cancion.id, _timing);
       } catch (error, stackTrace) {
-        debugPrint('Error al guardar timing: $error\n$stackTrace');
+        debugPrint('Error al guardar timing: $error
+$stackTrace');
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('No se pudo guardar el timing.')),
@@ -599,7 +609,8 @@ class _EditorTimingScreenState extends State<EditorTimingScreen> {
                   const SnackBar(content: Text('Timing guardado')),
                 );
               } catch (error, stackTrace) {
-                debugPrint('Error al guardar timing: $error\n$stackTrace');
+                debugPrint('Error al guardar timing: $error
+$stackTrace');
                 if (!mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text('No se pudo guardar el timing.')),
@@ -617,7 +628,11 @@ class _EditorTimingScreenState extends State<EditorTimingScreen> {
               duracionTotal: widget.duracionAudio,
               posicion: _posicion,
               letras: _timing.letras,
-              zampona: _timing.zampona,\n              tabla: _timing.tabla,\n              tablaSeleccionada: _tablaSel,\n              onSeleccionarTabla: (item) => setState(() => _tablaSel = item),\n              onActualizarTabla: _actualizarTimingTabla,
+              zampona: _timing.zampona,
+              tabla: _timing.tabla,
+              tablaSeleccionada: _tablaSel,
+              onSeleccionarTabla: (item) => setState(() => _tablaSel = item),
+              onActualizarTabla: _actualizarTimingTabla,
               pixelsPerSecond: _pixelsPerSecond,
               letraSeleccionada: _letraSel,
               zamponaSeleccionada: _zamponaSel,
@@ -648,7 +663,11 @@ class _EditorTimingScreenState extends State<EditorTimingScreen> {
         children: [
           _chipModo('Letras', ModoEdicion.letras, Icons.text_fields),
           const SizedBox(width: 8),
-          _chipModo('Zampoña', ModoEdicion.zampona, Icons.music_note),\n          const SizedBox(width: 8),\n          _chipModo('Tabla', ModoEdicion.numerofonia, Icons.grid_on),
+          _chipModo('Zampoña', ModoEdicion.zampona, Icons.music_note),
+          const SizedBox(width: 8),
+          _chipModo('Tabla', ModoEdicion.numerofonia, Icons.grid_on),
+          const SizedBox(width: 8),
+          _chipModo('Tabla', ModoEdicion.numerofonia, Icons.grid_on),
           const Spacer(),
           IconButton(
             icon: Icon(_snap ? Icons.grid_on : Icons.grid_off),
@@ -771,7 +790,9 @@ class _EditorTimingScreenState extends State<EditorTimingScreen> {
           top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
         ),
       ),
-      child: _modo == ModoEdicion.letras
+      child: _modo == ModoEdicion.numerofonia
+          ? _buildPanelNumerofonia()
+          : _modo == ModoEdicion.letras
           ? PanelGrabacionLetras(
               cancionId: widget.cancion.id,
               letras: _timing.letras,

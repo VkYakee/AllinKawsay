@@ -40,9 +40,16 @@ class TimingService {
             )
             .toList();
 
+    final tabla = tablaRaw == null
+        ? <TimingNumerofonia>[]
+        : (jsonDecode(tablaRaw) as List)
+            .map((json) => TimingNumerofonia.fromJson(json as Map<String, dynamic>))
+            .toList();
+
     return TimingCancion(
       letras: letras,
       zampona: zampona,
+      tabla: tabla,
       duracionTotal: duracionTotal,
     );
   }
@@ -63,6 +70,14 @@ class TimingService {
     );
     if (!zamponaGuardada) {
       throw StateError('No se pudieron guardar los timings de zampoña.');
+    }
+
+    final tablaGuardada = await prefs.setString(
+      '$_prefTabla$cancionId',
+      jsonEncode(timing.tabla.map((item) => item.toJson()).toList()),
+    );
+    if (!tablaGuardada) {
+      throw StateError('No se pudieron guardar los timings de numerofonía.');
     }
   }
 }
