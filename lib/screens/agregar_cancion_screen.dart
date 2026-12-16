@@ -14,15 +14,16 @@ import '../models/cancion.dart';
 import '../models/categoria.dart';
 import '../models/numerofonia.dart';
 import '../services/cancion_service.dart';
+import '../services/player_service.dart';
 import '../services/categoria_service.dart';
 import '../services/permisos_service.dart';
 import '../services/storage_service.dart';
 import '../theme/colors.dart';
+import 'editor_timing_screen.dart';
 import '../widgets/editor_letras.dart';
 import '../widgets/editor_numerofonia.dart';
 import '../widgets/cancion_form/cancion_form_basico.dart';
 import '../widgets/cancion_form/cancion_form_media.dart';
-import 'grabar_setlist_screen.dart';
 
 class AgregarCancionScreen extends StatefulWidget {
   final Cancion? cancion;
@@ -223,30 +224,61 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
     }
   }
 
-  Future<void> _abrirSetlist() async {
-    if (_audioUrl == null) return;
-    final c = Cancion(
-      id: widget.cancion?.id ?? '', 
-      titulo: _tituloCtrl.text, 
-      autor: _autorCtrl.text, 
-      tipo: _tipo, 
-      ritmo: _ritmoCtrl.text, 
-      region: _regionCtrl.text, 
-      agrupacionInterprete: _agrupacionCtrl.text,
-      numerofonia: '', 
-      estrofas: _estrofas, 
-      letra: '', 
-      letras: _letras, 
-      setlist: _setlist, 
-      imagenUrl: _imagenUrl ?? '', 
-      audioUrl: _audioUrl!, 
-      descripcion: '',
-      tags: [],
-      creadoPor: '', 
-      creadorNombre: ''
+  Future<void> _abrirEditorEnsayo() async {
+    final original = widget.cancion;
+    final audioUrl = _audioUrl;
+    if (original == null || audioUrl == null || audioUrl.isEmpty) return;
+
+    final cancion = Cancion(
+      id: original.id,
+      titulo: _tituloCtrl.text.trim(),
+      autor: _autorCtrl.text.trim(),
+      tipo: _tipo,
+      ritmo: _ritmoCtrl.text.trim(),
+      region: _regionCtrl.text.trim(),
+      agrupacionInterprete: _agrupacionCtrl.text.trim(),
+      numerofonia: original.numerofonia,
+      estrofas: _estrofas,
+      letra: _letras.map((l) => l.texto).join('\\n\\n'),
+      letras: _letras,
+      setlist: _setlist,
+      imagenUrl: _imagenUrl ?? '',
+      audioUrl: audioUrl,
+      videoUrl: _videoCtrl.text.trim(),
+      descripcion: original.descripcion,
+      tags: _tagsCtrl.text.split(',').map((t) => t.trim()).where((t) => t.isNotEmpty).toList(),
+      categoriaId: _categoriaId,
+      reproducciones: original.reproducciones,
+      creadoPor: original.creadoPor,
+      creadorNombre: original.creadorNombre,
     );
-    final r = await Navigator.push<List<BloqueAudio>>(context, MaterialPageRoute(builder: (_) => GrabarSetlistScreen(cancion: c, setlistInicial: _setlist)));
-    if (r != null) setState(() => _setlist = r);
+
+    try {
+      final player = PlayerService();
+      await player.seleccionar(cancion, reproducir: false);
+      final duracion = player.player.duration;
+      if (player.cancionActualId != cancion.id ||
+          duracion == null ||
+          duracion <= Duration.zero) {
+        throw StateError('No se pudo cargar el audio de esta canción.');
+      }
+      if (!mounted) return;
+      await Navigator.push<void>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => EditorTimingScreen(
+            cancion: cancion,
+            duracionAudio: duracion,
+          ),
+        ),
+      );
+    } catch (error, stackTrace) {
+      debugPrint('Error al abrir el editor de ensayo: $error\\n$stackTrace');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No se pudo abrir el editor de Ensayo.')),
+      );
+    }
   }
 
   Future<void> _guardar() async {
@@ -331,8 +363,16 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
             ),
             const SizedBox(height: Sp.md),
             
-            // Botón para marcar Setlist
-            AppButton(label: 'MARCAR SETLIST', icon: Icons.queue_music, variant: AppButtonVariant.secondary, onPressed: _audioUrl != null ? _abrirSetlist : null),
+            // El editor nuevo sustituye al antiguo marcador de Setlist.
+            if (widget.cancion != null)
+              AppButton(
+                label: 'ABRIR EDITOR DE ENSAYO',
+                icon: Icons.tune,
+                variant: AppButtonVariant.secondary,
+                onPressed: _audioUrl != null && _audioUrl!.isNotEmpty
+                    ? _abrirEditorEnsayo
+                    : null,
+              ),
             
             const SizedBox(height: Sp.xxl),
             AppButton(label: _guardando ? 'GUARDANDO...' : 'GUARDAR CANCIÓN', fullWidth: true, loading: _guardando, onPressed: _guardar),
