@@ -5,10 +5,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/timing_cancion.dart';
 import '../models/timing_letra.dart';
 import '../models/timing_zampona.dart';
+import '../models/timing_numerofonia.dart';
 
 class TimingService {
   static const _prefLetras = 'timing_letras_';
   static const _prefZampona = 'timing_zampona_';
+  static const _prefTabla = 'timing_numerofonia_';
 
   Future<bool> tieneLetrasGuardadas(String cancionId) async {
     final prefs = await SharedPreferences.getInstance();
@@ -22,6 +24,7 @@ class TimingService {
     final prefs = await SharedPreferences.getInstance();
     final letrasRaw = prefs.getString('$_prefLetras$cancionId');
     final zamponaRaw = prefs.getString('$_prefZampona$cancionId');
+    final tablaRaw = prefs.getString('$_prefTabla$cancionId');
 
     final letras = letrasRaw == null
         ? <TimingLetra>[]

@@ -11,7 +11,7 @@ import '../models/cancion.dart';
 import '../models/numerofonia.dart';
 import '../models/timing_cancion.dart';
 import '../models/timing_letra.dart';
-import '../models/timing_zampona.dart';
+import '../models/timing_zampona.dart';\nimport '../models/timing_numerofonia.dart';
 import '../models/zampona_nota.dart';
 import '../services/player_service.dart';
 import '../services/timing_service.dart';
@@ -73,7 +73,7 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
   CeldaActiva? _celdaActiva;
   String? _notaSonando;
   int _lineaLetraActiva = 0;
-  TimingLetra? _letraTimingActiva;
+  TimingLetra? _letraTimingActiva;\n  TimingNumerofonia? _tablaActiva;
   TimingCancion _timing = const TimingCancion();
   String? _errorTiming;
   
@@ -101,7 +101,7 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
         final tag = MediaItem(id: 'ensayo_${widget.cancion.id}', title: 'Ensayo: ${widget.cancion.titulo}', artist: 'Allin Kawsay');
         await _player.setAudioSource(AudioSource.uri(Uri.parse(widget.cancion.audioUrl), tag: tag));
         
-        _subPos = _player.positionStream.listen((p) {
+        _subPos = _player.createPositionStream(\n          steps: 120,\n          minPeriod: const Duration(milliseconds: 8),\n          maxPeriod: const Duration(milliseconds: 24),\n        ).listen((p) {
           _pos = p;
           _actualizarEstado();
         });
@@ -247,7 +247,7 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
       }
     }
 
-    final nuevaLetraTiming = _letraTimingEn(_pos);
+    final nuevaTabla = _tablaTimingEn(_pos);\n    if (nuevaTabla?.id != _tablaActiva?.id) {\n      _tablaActiva = nuevaTabla;\n      necesitaRedibujar = true;\n    }\n\n    final nuevaLetraTiming = _letraTimingEn(_pos);
     if (nuevaLetraTiming?.id != _letraTimingActiva?.id) {
       _letraTimingActiva = nuevaLetraTiming;
       necesitaRedibujar = true;
@@ -390,7 +390,7 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
       ..sort((a, b) => a.inicioMs.compareTo(b.inicioMs));
   }
 
-  TimingLetra? _letraTimingEn(Duration posicion) {
+  TimingNumerofonia? _tablaTimingEn(Duration posicion) {\n    for (final item in _timing.tabla) {\n      if (posicion >= item.inicio && posicion < item.fin) return item;\n    }\n    return null;\n  }\n\n  TimingLetra? _letraTimingEn(Duration posicion) {
     for (final letra in _timing.letras) {
       if (posicion >= letra.inicio && posicion < letra.fin) {
         return letra;
@@ -455,7 +455,7 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
                             estrofas: _estrofasAMostrar,
                             escala: 1.2,
                             fondoOscuro: true,
-                            celdaActiva: _celdaActiva,
+                            celdaActiva: _tablaActiva != null\n                                ? CeldaActiva(estrofa: 0, columna: _tablaActiva!.columna, esFila7: _tablaActiva!.esFila7, notaIndex: _tablaActiva!.notaIndex)\n                                : _celdaActiva,
                           ),
                         ),
                 ),

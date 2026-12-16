@@ -3,13 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../models/timing_letra.dart';
-import '../../models/timing_zampona.dart';
+import '../../models/timing_zampona.dart';\nimport '../../models/timing_numerofonia.dart';
 
 class TimelineEditor extends StatefulWidget {
   final Duration duracionTotal;
   final Duration posicion;
   final List<TimingLetra> letras;
-  final List<TimingZampona> zampona;
+  final List<TimingZampona> zampona;\n  final List<TimingNumerofonia> tabla;\n  final TimingNumerofonia? tablaSeleccionada;
   final double pixelsPerSecond;
   final TimingLetra? letraSeleccionada;
   final TimingZampona? zamponaSeleccionada;
@@ -21,7 +21,7 @@ class TimelineEditor extends StatefulWidget {
   final ValueChanged<TimingLetra> onSeleccionarLetra;
   final ValueChanged<TimingZampona> onSeleccionarZampona;
   final ValueChanged<TimingLetra> onActualizarLetra;
-  final ValueChanged<TimingZampona> onActualizarZampona;
+  final ValueChanged<TimingZampona> onActualizarZampona;\n  final ValueChanged<TimingNumerofonia> onSeleccionarTabla;\n  final ValueChanged<TimingNumerofonia> onActualizarTabla;
   final VoidCallback onAgregarLetra;
   final VoidCallback onReintentarWaveform;
 
@@ -30,13 +30,13 @@ class TimelineEditor extends StatefulWidget {
     required this.duracionTotal,
     required this.posicion,
     required this.letras,
-    required this.zampona,
+    required this.zampona,\n    this.tabla = const [],\n    this.tablaSeleccionada,
     required this.pixelsPerSecond,
     required this.onSeek,
     required this.onSeleccionarLetra,
     required this.onSeleccionarZampona,
     required this.onActualizarLetra,
-    required this.onActualizarZampona,
+    required this.onActualizarZampona,\n    required this.onSeleccionarTabla,\n    required this.onActualizarTabla,
     required this.onAgregarLetra,
     required this.onReintentarWaveform,
     this.letraSeleccionada,
@@ -573,6 +573,41 @@ class _TimelineEditorState extends State<TimelineEditor> {
           ),
         ),
       );
+    }
+    return Stack(children: widgets);
+  }
+
+  Widget _buildTrackTabla() {
+    final widgets = <Widget>[];
+    for (final item in widget.tabla) {
+      final left = _timeToPx(item.inicio);
+      final width = math.max(_timeToPx(item.fin) - left, 9.0).toDouble();
+      final selected = widget.tablaSeleccionada?.id == item.id;
+      final color = item.esFila7 ? const Color(0xFF4A90E2) : const Color(0xFF7ED321);
+      widgets.add(Positioned(
+        left: left, top: 5, width: width, height: 34,
+        child: GestureDetector(
+          onTap: () => widget.onSeleccionarTabla(item),
+          onHorizontalDragStart: (_) { _startClipDrag(item.inicio, item.fin); widget.onSeleccionarTabla(item); },
+          onHorizontalDragUpdate: (details) {
+            _clipDragDeltaPx += details.delta.dx;
+            final duration = _clipEnd - _clipStart;
+            final maxStart = math.max(0, widget.duracionTotal.inMilliseconds - duration.inMilliseconds);
+            final startMs = (_clipStart.inMilliseconds + _clipDragDelta().inMilliseconds).clamp(0, maxStart).toInt();
+            final start = Duration(milliseconds: startMs);
+            widget.onActualizarTabla(item.copyWith(inicio: start, fin: start + duration));
+          },
+          child: Container(
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: selected ? color : color.withOpacity(0.72),
+              borderRadius: BorderRadius.circular(4),
+              border: selected ? Border.all(color: Colors.white, width: 1.5) : null,
+            ),
+            child: Text('${item.estrofa + 1}·${item.columna + 1}', style: const TextStyle(fontSize: 9, color: Colors.white)),
+          ),
+        ),
+      ));
     }
     return Stack(children: widgets);
   }

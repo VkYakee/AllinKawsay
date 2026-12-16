@@ -8,6 +8,8 @@ import '../models/cancion.dart';
 import '../models/timing_cancion.dart';
 import '../models/timing_letra.dart';
 import '../models/timing_zampona.dart';
+import '../models/timing_numerofonia.dart';
+import '../widgets/visor_numerofonia.dart';
 import '../services/audio_waveform_service.dart';
 import '../services/player_service.dart';
 import '../services/timing_service.dart';
@@ -44,7 +46,7 @@ List<TimingLetra> extraerLineas(Cancion cancion) {
   return lineas;
 }
 
-enum ModoEdicion { letras, zampona }
+enum ModoEdicion { letras, zampona, numerofonia }
 
 class EditorTimingScreen extends StatefulWidget {
   final Cancion cancion;
@@ -85,7 +87,7 @@ class _EditorTimingScreenState extends State<EditorTimingScreen> {
   final List<TimingCancion> _futuro = [];
 
   TimingLetra? _letraSel;
-  TimingZampona? _zamponaSel;
+  TimingZampona? _zamponaSel;\n  TimingNumerofonia? _tablaSel;\n  int _estrofaTabla = 0;
   bool _cargando = true;
   String? _errorCarga;
   List<double> _waveformSamples = const [];
@@ -412,6 +414,117 @@ class _EditorTimingScreenState extends State<EditorTimingScreen> {
     _autoGuardar();
   }
 
+  void _agregarTimingTabla(int estrofa, int columna, bool fila7, int notaIndex) {
+    final inicio = _snapDuration(_posicion);
+    final item = TimingNumerofonia(
+      id: 'tabla_${DateTime.now().microsecondsSinceEpoch}',
+      estrofa: estrofa, columna: columna, esFila7: fila7,
+      notaIndex: notaIndex, inicio: inicio,
+      fin: inicio + const Duration(milliseconds: 220),
+    );
+    _snapshot();
+    setState(() {
+      _timing = _timing.copyWith(
+        tabla: [..._timing.tabla, item]..sort((a, b) => a.inicio.compareTo(b.inicio)),
+      );
+      _tablaSel = item;
+    });
+    _autoGuardar();
+  }
+
+  void _actualizarTimingTabla(TimingNumerofonia item) {
+    _snapshot();
+    setState(() {
+      _timing = _timing.copyWith(
+        tabla: _timing.tabla.map((e) => e.id == item.id ? item : e).toList()
+          ..sort((a, b) => a.inicio.compareTo(b.inicio)),
+      );
+      _tablaSel = item;
+    });
+    _autoGuardar();
+  }
+
+  void _eliminarTimingTabla(TimingNumerofonia item) {
+    _snapshot();
+    setState(() {
+      _timing = _timing.copyWith(tabla: _timing.tabla.where((e) => e.id != item.id).toList());
+      _tablaSel = null;
+    });
+    _autoGuardar();
+  }
+
+  Widget _buildPanelNumerofonia() {
+    final estrofas = widget.cancion.estrofas.where((e) => !e.vacia).toList();
+    if (estrofas.isEmpty) {
+      return const Center(child: Text('Esta canción todavía no tiene tabla de numerofonía.'));
+    }
+    final index = _estrofaTabla.clamp(0, estrofas.length - 1).toInt();
+    final estrofa = estrofas[index];
+    final activa = _tablaSel == null ? null : CeldaActiva(
+      estrofa: 0, columna: _tablaSel!.columna,
+      esFila7: _tablaSel!.esFila7, notaIndex: _tablaSel!.notaIndex,
+    );
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          child: Row(children: [
+            const Text('Estrofa'),
+            const SizedBox(width: 8),
+            DropdownButton<int>(
+              value: index,
+              items: List.generate(estrofas.length, (i) =>
+                DropdownMenuItem(value: i, child: Text('Estrofa ${i + 1}'))),
+              onChanged: (v) => setState(() { _estrofaTabla = v ?? 0; _tablaSel = null; }),
+            ),
+            const Spacer(),
+            Text('${_timing.tabla.length} clips', style: Theme.of(context).textTheme.labelSmall),
+          ]),
+        ),
+        Expanded(child: SingleChildScrollView(
+          child: Column(children: [
+            FittedBox(fit: BoxFit.scaleDown, child: VisorNumerofonia(
+              estrofas: [estrofa], escala: 0.9, celdaActiva: activa,
+            )),
+            const SizedBox(height: 8),
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              for (var col = 0; col < estrofa.columnas.length; col++) ...[
+                if (estrofa.columnas[col].nota7.trim().isNotEmpty)
+                  _botonNotaTabla(index, col, true, estrofa.columnas[col].nota7),
+                if (estrofa.columnas[col].nota6.trim().isNotEmpty)
+                  _botonNotaTabla(index, col, false, estrofa.columnas[col].nota6),
+              ],
+            ]),
+            if (_tablaSel != null)
+              TextButton.icon(
+                onPressed: () => _eliminarTimingTabla(_tablaSel!),
+                icon: const Icon(Icons.delete_outline),
+                label: const Text('Eliminar clip seleccionado'),
+              ),
+          ]),
+        )),
+      ],
+    );
+  }
+
+  Widget _botonNotaTabla(int estrofa, int columna, bool fila7, String valor) {
+    final color = fila7 ? const Color(0xFF4A90E2) : const Color(0xFF7ED321);
+    return OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: color,
+        side: BorderSide(color: color),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      ),
+      onPressed: () {
+        final existentes = _timing.tabla.where((e) =>
+          e.estrofa == estrofa && e.columna == columna && e.esFila7 == fila7);
+        final notaIndex = existentes.length;
+        _agregarTimingTabla(estrofa, columna, fila7, notaIndex);
+      },
+      child: Text('${fila7 ? '7' : '6'} · ${valor.trim()}'),
+    );
+  }
+
   void _autoGuardar() {
     _saveDebounce?.cancel();
     _saveDebounce = Timer(const Duration(milliseconds: 600), () async {
@@ -504,7 +617,7 @@ class _EditorTimingScreenState extends State<EditorTimingScreen> {
               duracionTotal: widget.duracionAudio,
               posicion: _posicion,
               letras: _timing.letras,
-              zampona: _timing.zampona,
+              zampona: _timing.zampona,\n              tabla: _timing.tabla,\n              tablaSeleccionada: _tablaSel,\n              onSeleccionarTabla: (item) => setState(() => _tablaSel = item),\n              onActualizarTabla: _actualizarTimingTabla,
               pixelsPerSecond: _pixelsPerSecond,
               letraSeleccionada: _letraSel,
               zamponaSeleccionada: _zamponaSel,
@@ -535,7 +648,7 @@ class _EditorTimingScreenState extends State<EditorTimingScreen> {
         children: [
           _chipModo('Letras', ModoEdicion.letras, Icons.text_fields),
           const SizedBox(width: 8),
-          _chipModo('Zampoña', ModoEdicion.zampona, Icons.music_note),
+          _chipModo('Zampoña', ModoEdicion.zampona, Icons.music_note),\n          const SizedBox(width: 8),\n          _chipModo('Tabla', ModoEdicion.numerofonia, Icons.grid_on),
           const Spacer(),
           IconButton(
             icon: Icon(_snap ? Icons.grid_on : Icons.grid_off),
