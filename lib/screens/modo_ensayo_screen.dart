@@ -137,8 +137,7 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
           ..sort((a, b) => a.inicio.compareTo(b.inicio)),
       );
     } catch (e, stackTrace) {
-      debugPrint('Error al cargar timing de ensayo: $e
-$stackTrace');
+      debugPrint('Error al cargar timing de ensayo: $e\n$stackTrace');
       _errorTiming = 'No se pudieron cargar los timings guardados.';
     }
     if (_bloques.isEmpty) {
@@ -357,6 +356,7 @@ $stackTrace');
 
   List<_NotaPartitura> _secuenciaNotasDelBloque(BloqueAudio bloque) {
     if (!bloque.tieneVisual) return [];
+    final estrofas = widget.cancion.estrofas.where((e) => !e.vacia).toList();
     if (bloque.estrofaRef < 0 || bloque.estrofaRef >= estrofas.length) return [];
     final estrofa = estrofas[bloque.estrofaRef];
     final notas = <_NotaPartitura>[];
@@ -425,8 +425,7 @@ $stackTrace');
     if (_timing.letras.isNotEmpty) return _letraTimingActiva?.texto ?? '';
     final b = _bloqueActual >= 0 && _bloqueActual < _bloques.length ? _bloques[_bloqueActual] : null;
     if (b == null || !b.conLetra || !widget.cancion.tieneLetra) return '';
-    final lineas = widget.cancion.letras.first.texto.split('
-').where((l) => l.trim().isNotEmpty).toList();
+    final lineas = widget.cancion.letras.first.texto.split('\n').where((l) => l.trim().isNotEmpty).toList();
     if (lineas.isEmpty) return '';
     return lineas[_lineaLetraActiva.clamp(0, lineas.length - 1).toInt()];
   }

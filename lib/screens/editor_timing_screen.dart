@@ -91,8 +91,6 @@ class _EditorTimingScreenState extends State<EditorTimingScreen> {
   TimingZampona? _zamponaSel;
   TimingNumerofonia? _tablaSel;
   int _estrofaTabla = 0;
-  TimingNumerofonia? _tablaSel;
-  int _estrofaTabla = 0;
   bool _cargando = true;
   String? _errorCarga;
   List<double> _waveformSamples = const [];
@@ -105,7 +103,11 @@ class _EditorTimingScreenState extends State<EditorTimingScreen> {
     super.initState();
     _cargar();
     _cargarFormaDeOnda();
-    _posSub = _player.createPositionStream(\n      steps: 120,\n      minPeriod: const Duration(milliseconds: 8),\n      maxPeriod: const Duration(milliseconds: 24),\n    ).listen((d) {
+    _posSub = _player.createPositionStream(
+      steps: 120,
+      minPeriod: const Duration(milliseconds: 8),
+      maxPeriod: const Duration(milliseconds: 24),
+    ).listen((d) {
       if (mounted) setState(() => _posicion = d);
     });
     _playerStateSub = _player.playerStateStream.listen((state) {
@@ -138,8 +140,7 @@ class _EditorTimingScreenState extends State<EditorTimingScreen> {
         _errorWaveform = null;
       });
     } catch (error, stackTrace) {
-      debugPrint('Error al extraer forma de onda: $error
-$stackTrace');
+      debugPrint('Error al extraer forma de onda: $error\n$stackTrace');
       if (!mounted) return;
       setState(() {
         _errorWaveform = 'No se pudo extraer la forma de onda del audio.';
@@ -166,8 +167,7 @@ $stackTrace');
         _cargando = false;
       });
     } catch (error, stackTrace) {
-      debugPrint('Error al cargar timing: $error
-$stackTrace');
+      debugPrint('Error al cargar timing: $error\n$stackTrace');
       if (!mounted) return;
       setState(() {
         _errorCarga = 'No se pudo cargar el timing guardado.';
@@ -186,8 +186,7 @@ $stackTrace');
       unawaited(
         _timingService.guardar(widget.cancion.id, _timing).catchError(
           (Object error, StackTrace stackTrace) {
-            debugPrint('Error al guardar timing al cerrar: $error
-$stackTrace');
+            debugPrint('Error al guardar timing al cerrar: $error\n$stackTrace');
           },
         ),
       );
@@ -208,8 +207,7 @@ $stackTrace');
       try {
         await _player.play();
       } catch (error, stackTrace) {
-        debugPrint('Error al reproducir audio en editor: $error
-$stackTrace');
+        debugPrint('Error al reproducir audio en editor: $error\n$stackTrace');
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('No se pudo reproducir el audio.')),
@@ -540,8 +538,7 @@ $stackTrace');
       try {
         await _timingService.guardar(widget.cancion.id, _timing);
       } catch (error, stackTrace) {
-        debugPrint('Error al guardar timing: $error
-$stackTrace');
+        debugPrint('Error al guardar timing: $error\n$stackTrace');
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('No se pudo guardar el timing.')),
@@ -609,8 +606,7 @@ $stackTrace');
                   const SnackBar(content: Text('Timing guardado')),
                 );
               } catch (error, stackTrace) {
-                debugPrint('Error al guardar timing: $error
-$stackTrace');
+                debugPrint('Error al guardar timing: $error\n$stackTrace');
                 if (!mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text('No se pudo guardar el timing.')),
