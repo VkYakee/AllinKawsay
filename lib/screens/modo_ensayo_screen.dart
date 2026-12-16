@@ -481,9 +481,11 @@ $stackTrace');
                             estrofas: _estrofasAMostrar,
                             escala: 1.2,
                             fondoOscuro: true,
-                            celdaActiva: _tablaActiva != null
-                                ? CeldaActiva(estrofa: 0, columna: _tablaActiva!.columna, esFila7: _tablaActiva!.esFila7, notaIndex: _tablaActiva!.notaIndex)
-                                : _celdaActiva,
+                            celdaActiva: _timing.tabla.isEmpty
+                                ? _celdaActiva
+                                : (_tablaActiva == null
+                                    ? null
+                                    : CeldaActiva(estrofa: 0, columna: _tablaActiva!.columna, esFila7: _tablaActiva!.esFila7, notaIndex: _tablaActiva!.notaIndex)),
                           ),
                         ),
                 ),
