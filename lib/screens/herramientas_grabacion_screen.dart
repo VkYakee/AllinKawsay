@@ -32,7 +32,8 @@ class _HerramientasGrabacionScreenState extends State<HerramientasGrabacionScree
     }
   }
 
-text context) {
+@override
+  Widget build(BuildContext context) {
     return AppScaffold(
       title: 'Digitar numerofonía con zampoña',
       subtitle: 'Graba la partitura de cada estrofa',

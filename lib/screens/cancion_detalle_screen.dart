@@ -105,8 +105,9 @@ class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
             .first
             .timeout(const Duration(seconds: 15));
       }
+      final duracionFinal = duracion;
       if (_player.cancionActualId != cancion.id ||
-          duracion <= Duration.zero) {
+          duracionFinal == null || duracionFinal <= Duration.zero) {
         throw StateError('No se pudo cargar el audio de esta canción.');
       }
       if (!mounted) return;
@@ -115,7 +116,7 @@ class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
         MaterialPageRoute(
           builder: (_) => EditorTimingScreen(
             cancion: cancion,
-            duracionAudio: duracion,
+            duracionAudio: duracionFinal,
           ),
         ),
       );

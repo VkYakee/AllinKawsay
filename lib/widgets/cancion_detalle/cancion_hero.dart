@@ -88,11 +88,18 @@ class CancionHero extends StatelessWidget {
                   style: TextButton.styleFrom(foregroundColor: AppColors.granate),
                 ),
               if (onEditarTiming != null)
-                IconButton(
-                  tooltip: 'Editor de Ensayo',
-                  onPressed: onEditarTiming,
-                  icon: const Icon(Icons.tune, size: 20),
-                  color: AppColors.granate,
+                PopupMenuButton<String>(
+                  tooltip: 'Más opciones de ensayo',
+                  icon: const Icon(Icons.more_horiz, size: 22),
+                  onSelected: (value) {
+                    if (value == 'editar_ensayo') onEditarTiming!.call();
+                  },
+                  itemBuilder: (context) => const [
+                    PopupMenuItem(
+                      value: 'editar_ensayo',
+                      child: Text('Editar ensayo'),
+                    ),
+                  ],
                 ),
             ],
           ),
