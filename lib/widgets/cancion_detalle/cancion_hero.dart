@@ -13,6 +13,7 @@ class CancionHero extends StatelessWidget {
   final VoidCallback onToggleFavorito;
   final VoidCallback onTogglePlay;
   final VoidCallback onPracticar;
+  final VoidCallback? onEditarTiming;
 
   const CancionHero({
     super.key,
@@ -23,6 +24,7 @@ class CancionHero extends StatelessWidget {
     required this.onToggleFavorito,
     required this.onTogglePlay,
     required this.onPracticar,
+    this.onEditarTiming,
   });
 
   @override
@@ -84,6 +86,13 @@ class CancionHero extends StatelessWidget {
                   icon: const Icon(Icons.school, size: 18),
                   label: const Text('PRACTICAR'),
                   style: TextButton.styleFrom(foregroundColor: AppColors.granate),
+                ),
+              if (onEditarTiming != null)
+                IconButton(
+                  tooltip: 'Editar timing',
+                  onPressed: onEditarTiming,
+                  icon: const Icon(Icons.tune, size: 20),
+                  color: AppColors.granate,
                 ),
             ],
           ),

@@ -10,6 +10,7 @@ class ToolScaffold extends StatelessWidget {
   final Widget body;
   final Widget? bottomBar;
   final List<Widget>? actions;
+  final Color backgroundColor;
 
   const ToolScaffold({
     super.key,
@@ -19,12 +20,13 @@ class ToolScaffold extends StatelessWidget {
     required this.body,
     this.bottomBar,
     this.actions,
+    this.backgroundColor = Colors.black,
   });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: backgroundColor,
       body: SafeArea(
         child: Column(
           children: [
