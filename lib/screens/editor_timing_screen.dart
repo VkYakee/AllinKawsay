@@ -26,8 +26,7 @@ List<TimingLetra> extraerLineas(Cancion cancion) {
   final lineas = <TimingLetra>[];
 
   for (var estrofaIndex = 0; estrofaIndex < textos.length; estrofaIndex++) {
-    for (final linea in textos[estrofaIndex].split(RegExp(r'\r?
-'))) {
+    for (final linea in textos[estrofaIndex].split(RegExp(r'\r?\n'))) {
       final texto = linea.trim();
       if (texto.isEmpty) continue;
 
