@@ -105,7 +105,7 @@ class _EditorTimingScreenState extends State<EditorTimingScreen> {
     super.initState();
     _cargar();
     _cargarFormaDeOnda();
-    _posSub = _player.positionStream.listen((d) {
+    _posSub = _player.createPositionStream(\n      steps: 120,\n      minPeriod: const Duration(milliseconds: 8),\n      maxPeriod: const Duration(milliseconds: 24),\n    ).listen((d) {
       if (mounted) setState(() => _posicion = d);
     });
     _playerStateSub = _player.playerStateStream.listen((state) {

@@ -150,6 +150,7 @@ $stackTrace');
         _calcularEventosDelBloque(_bloques[indiceBloque]);
       }
     }
+    _tablaActiva = _tablaTimingEn(_pos);
     _letraTimingActiva = _letraTimingEn(_pos);
     if (mounted) {
       setState(() => _cargando = false);

@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../../models/timing_letra.dart';
 import '../../models/timing_zampona.dart';
 import '../../models/timing_numerofonia.dart';
-import '../../models/timing_numerofonia.dart';
 
 class TimelineEditor extends StatefulWidget {
   final Duration duracionTotal;
