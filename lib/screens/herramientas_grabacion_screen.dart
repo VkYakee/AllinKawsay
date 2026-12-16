@@ -4,7 +4,6 @@ import '../design/design.dart';
 import '../models/numerofonia.dart';
 import '../theme/colors.dart';
 import 'grabar_partitura_screen.dart';
-import 'grabar_timing_screen.dart';
 
 class HerramientasGrabacionScreen extends StatefulWidget {
   final List<EstrofaNumerofonia> estrofas;
@@ -33,38 +32,10 @@ class _HerramientasGrabacionScreenState extends State<HerramientasGrabacionScree
     }
   }
 
-  Future<void> _grabarTiming(int index) async {
-    final tieneTimings = _estrofas[index].columnas.any((c) => c.timings7.isNotEmpty || c.timings6.isNotEmpty);
-    if (tieneTimings) {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (_) => AlertDialog(
-          title: const Text('Sobrescribir timing'),
-          content: const Text('Esta estrofa ya tiene un timing grabado. ¿Deseas reemplazarlo?'),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
-            TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Continuar')),
-          ],
-        ),
-      );
-      if (ok != true) return;
-    }
-    if (!mounted) return;
-    
-    final res = await Navigator.push<EstrofaNumerofonia>(
-      context,
-      MaterialPageRoute(builder: (_) => GrabarTimingScreen(estrofa: _estrofas[index].copy())),
-    );
-    if (res != null && mounted) {
-      setState(() => _estrofas[index] = res);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
+text context) {
     return AppScaffold(
-      title: 'Herramientas de Grabación',
-      subtitle: 'Selecciona una estrofa',
+      title: 'Digitar numerofonía con zampoña',
+      subtitle: 'Graba la partitura de cada estrofa',
       actions: [
         IconButton(
           icon: const Icon(Icons.check, color: AppColors.dorado),
@@ -98,26 +69,14 @@ class _HerramientasGrabacionScreenState extends State<HerramientasGrabacionScree
                     ],
                   ),
                   const SizedBox(height: Sp.md),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: AppButton(
-                          label: 'GRABAR PARTITURA',
-                          icon: Icons.piano,
-                          variant: AppButtonVariant.secondary,
-                          onPressed: () => _grabarPartitura(i),
-                        ),
-                      ),
-                      const SizedBox(width: Sp.sm),
-                      Expanded(
-                        child: AppButton(
-                          label: 'GRABAR TIMING',
-                          icon: Icons.timer,
-                          variant: AppButtonVariant.secondary,
-                          onPressed: () => _grabarTiming(i),
-                        ),
-                      ),
-                    ],
+                  SizedBox(
+                    width: double.infinity,
+                    child: AppButton(
+                      label: 'DIGITAR PARTITURA',
+                      icon: Icons.piano,
+                      variant: AppButtonVariant.secondary,
+                      onPressed: () => _grabarPartitura(i),
+                    ),
                   ),
                 ],
               ),
