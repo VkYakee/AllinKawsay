@@ -31,9 +31,9 @@ class _EditorNumerofoniaState extends State<EditorNumerofonia> {
     _estrofas = widget.estrofas ?? widget.inicial ?? <EstrofaNumerofonia>[];
     if (_estrofas.isEmpty || _estrofas.every((e) => e.vacia)) {
       _estrofas.clear();
-      while (_estrofas.length < 3) {
-        _estrofas.add(EstrofaNumerofonia.nueva());
-      }
+    }
+    while (_estrofas.length < 3) {
+      _estrofas.add(EstrofaNumerofonia.nueva());
     }
   }
 
