@@ -239,7 +239,7 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
       agrupacionInterprete: _agrupacionCtrl.text.trim(),
       numerofonia: original.numerofonia,
       estrofas: _estrofas,
-      letra: _letras.map((l) => l.texto).join('\\n\\n'),
+      letra: _letras.map((l) => l.texto).join('\n\n'),
       letras: _letras,
       setlist: _setlist,
       imagenUrl: _imagenUrl ?? '',
@@ -273,7 +273,7 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
         ),
       );
     } catch (error, stackTrace) {
-      debugPrint('Error al abrir el editor de ensayo: $error\\n$stackTrace');
+      debugPrint('Error al abrir el editor de ensayo: $error\n$stackTrace');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('No se pudo abrir el editor de Ensayo.')),
