@@ -186,15 +186,8 @@ class _TimelineEditorState extends State<TimelineEditor> {
                   ],
                 ),
               ),
-              Expanded(
-                child: Row(
-                  children: [
-                    Icon(Icons.music_note, size: 16, color: colors.secondary),
-                    const SizedBox(width: 4),
-                    const Flexible(child: Text('Zampoña')),
-                  ],
-                ),
-              ),
+              Expanded(child: Row(children: [Icon(Icons.music_note, size: 16, color: colors.secondary), const SizedBox(width: 4), const Flexible(child: Text('Zampoña'))])),
+              Expanded(child: Row(children: [Icon(Icons.grid_on, size: 16, color: colors.tertiary), const SizedBox(width: 4), const Flexible(child: Text('Tabla'))])),
             ],
           ),
         ),

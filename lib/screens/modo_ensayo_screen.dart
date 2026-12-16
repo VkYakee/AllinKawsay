@@ -133,6 +133,8 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
           ..sort((a, b) => a.inicio.compareTo(b.inicio)),
         zampona: List<TimingZampona>.from(timing.zampona)
           ..sort((a, b) => a.inicio.compareTo(b.inicio)),
+        tabla: List<TimingNumerofonia>.from(timing.tabla)
+          ..sort((a, b) => a.inicio.compareTo(b.inicio)),
       );
     } catch (e, stackTrace) {
       debugPrint('Error al cargar timing de ensayo: $e
@@ -252,12 +254,6 @@ $stackTrace');
         _lineaLetraActiva = linea;
         necesitaRedibujar = true;
       }
-    }
-
-    final nuevaTabla = _tablaTimingEn(_pos);
-    if (nuevaTabla?.id != _tablaActiva?.id) {
-      _tablaActiva = nuevaTabla;
-      necesitaRedibujar = true;
     }
 
     final nuevaTabla = _tablaTimingEn(_pos);
@@ -442,7 +438,6 @@ $stackTrace');
     if (_bloqueActual < 0 || _bloqueActual >= _bloques.length) return [];
     final bloque = _bloques[_bloqueActual];
     if (!bloque.tieneVisual) return [];
-    final estrofas = widget.cancion.estrofas.where((e) => !e.vacia).toList();
     if (bloque.estrofaRef < 0 || bloque.estrofaRef >= estrofas.length) return [];
     return [estrofas[bloque.estrofaRef]];
   }

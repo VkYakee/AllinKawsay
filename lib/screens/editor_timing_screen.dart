@@ -666,8 +666,6 @@ $stackTrace');
           _chipModo('Zampoña', ModoEdicion.zampona, Icons.music_note),
           const SizedBox(width: 8),
           _chipModo('Tabla', ModoEdicion.numerofonia, Icons.grid_on),
-          const SizedBox(width: 8),
-          _chipModo('Tabla', ModoEdicion.numerofonia, Icons.grid_on),
           const Spacer(),
           IconButton(
             icon: Icon(_snap ? Icons.grid_on : Icons.grid_off),
