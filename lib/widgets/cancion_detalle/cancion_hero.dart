@@ -89,7 +89,7 @@ class CancionHero extends StatelessWidget {
                 ),
               if (onEditarTiming != null)
                 IconButton(
-                  tooltip: 'Editar timing',
+                  tooltip: 'Editor de Ensayo',
                   onPressed: onEditarTiming,
                   icon: const Icon(Icons.tune, size: 20),
                   color: AppColors.granate,
