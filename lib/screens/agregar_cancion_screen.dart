@@ -256,9 +256,15 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
     try {
       final player = PlayerService();
       await player.seleccionar(cancion, reproducir: false);
-      final duracion = player.player.duration;
+      var duracion = player.player.duration;
+      if (duracion == null || duracion <= Duration.zero) {
+        duracion = await player.player.durationStream
+            .where((valor) => valor != null && valor > Duration.zero)
+            .map((valor) => valor!)
+            .first
+            .timeout(const Duration(seconds: 15));
+      }
       if (player.cancionActualId != cancion.id ||
-          duracion == null ||
           duracion <= Duration.zero) {
         throw StateError('No se pudo cargar el audio de esta canción.');
       }
