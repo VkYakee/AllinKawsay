@@ -9,7 +9,12 @@ import '../design/design.dart';
 import '../models/bloque_audio.dart';
 import '../models/cancion.dart';
 import '../models/numerofonia.dart';
+import '../models/timing_cancion.dart';
+import '../models/timing_letra.dart';
+import '../models/timing_zampona.dart';
+import '../models/zampona_nota.dart';
 import '../services/player_service.dart';
+import '../services/timing_service.dart';
 import '../services/zampona_service.dart';
 import '../theme/colors.dart';
 import '../widgets/visor_numerofonia.dart';
@@ -28,10 +33,32 @@ class ModoEnsayoScreen extends StatefulWidget {
 class _EventoEnsayo {
   final int columna;
   final bool esFila7;
-  final String idNota; // <-- NUEVO: Guarda la nota exacta (ej: 'fila7_5')
+  final int notaIndex;
+  final String idNota;
   final int inicioMs;
   final int finMs;
-  _EventoEnsayo({required this.columna, required this.esFila7, required this.idNota, required this.inicioMs, required this.finMs});
+  _EventoEnsayo({
+    required this.columna,
+    required this.esFila7,
+    required this.notaIndex,
+    required this.idNota,
+    required this.inicioMs,
+    required this.finMs,
+  });
+}
+
+class _NotaPartitura {
+  final int columna;
+  final bool esFila7;
+  final int notaIndex;
+  final String idNota;
+
+  const _NotaPartitura({
+    required this.columna,
+    required this.esFila7,
+    required this.notaIndex,
+    required this.idNota,
+  });
 }
 
 class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
@@ -41,21 +68,26 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
   double _velocidad = 1.0;
   bool _bucle = true;
   int _bloqueActual = -1;
+  final Set<String> _notasManual = {};
   
   CeldaActiva? _celdaActiva;
   String? _notaSonando;
   int _lineaLetraActiva = 0;
+  TimingLetra? _letraTimingActiva;
+  TimingCancion _timing = const TimingCancion();
+  String? _errorTiming;
   
   late List<BloqueAudio> _bloques;
   List<_EventoEnsayo> _eventosDelBloque = [];
   Duration _pos = Duration.zero;
   Duration? _duracion;
   StreamSubscription<Duration>? _subPos;
+  StreamSubscription<Duration?>? _subDuracion;
 
   @override
   void initState() {
     super.initState();
-    SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _bloques = widget.cancion.setlist;
     _init();
@@ -73,12 +105,51 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
           _pos = p;
           _actualizarEstado();
         });
-        _player.durationStream.listen((d) { if (mounted) setState(() => _duracion = d); });
+        _subDuracion = _player.durationStream.listen((d) {
+          if (mounted) setState(() => _duracion = d);
+        });
       }
     } catch (e) {
       debugPrint('Error al cargar audio: $e');
     }
-    if (mounted) setState(() => _cargando = false);
+    try {
+      final timing = await TimingService().cargar(
+        widget.cancion.id,
+        _player.duration ?? Duration.zero,
+      );
+      _timing = timing.copyWith(
+        letras: timing.letras
+            .where(
+              (letra) =>
+                  letra.inicio != Duration.zero || letra.fin != Duration.zero,
+            )
+            .toList()
+          ..sort((a, b) => a.inicio.compareTo(b.inicio)),
+        zampona: List<TimingZampona>.from(timing.zampona)
+          ..sort((a, b) => a.inicio.compareTo(b.inicio)),
+      );
+    } catch (e, stackTrace) {
+      debugPrint('Error al cargar timing de ensayo: $e\n$stackTrace');
+      _errorTiming = 'No se pudieron cargar los timings guardados.';
+    }
+    if (_bloques.isEmpty) {
+      _calcularEventosGlobales();
+    } else {
+      final indiceBloque = _getBloqueIndex(_pos);
+      if (indiceBloque >= 0) {
+        _bloqueActual = indiceBloque;
+        _calcularEventosDelBloque(_bloques[indiceBloque]);
+      }
+    }
+    _letraTimingActiva = _letraTimingEn(_pos);
+    if (mounted) {
+      setState(() => _cargando = false);
+      if (_errorTiming != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(_errorTiming!)),
+        );
+      }
+    }
   }
 
   @override
@@ -86,6 +157,7 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     _subPos?.cancel();
+    _subDuracion?.cancel();
     _player.pause();
     _service.detener();
     super.dispose();
@@ -103,7 +175,6 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
   }
 
   void _actualizarEstado() {
-    if (_bloques.isEmpty) return;
     final idx = _getBloqueIndex(_pos);
     
     bool necesitaRedibujar = false;
@@ -116,17 +187,13 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
       necesitaRedibujar = true;
       if (idx >= 0) {
         _calcularEventosDelBloque(_bloques[idx]);
+      } else if (_bloques.isEmpty) {
+        _calcularEventosGlobales();
       } else {
         _eventosDelBloque = [];
       }
     }
 
-    if (idx < 0) {
-      if (necesitaRedibujar && mounted) setState(() {});
-      return;
-    }
-
-    final bloque = _bloques[idx];
     final msActual = _pos.inMilliseconds;
 
     _EventoEnsayo? eventoActual;
@@ -138,23 +205,37 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
     }
 
     if (eventoActual != null) {
-      if (_celdaActiva?.columna != eventoActual.columna || _celdaActiva?.esFila7 != eventoActual.esFila7) {
-        _celdaActiva = CeldaActiva(estrofa: 0, columna: eventoActual.columna, esFila7: eventoActual.esFila7, notaIndex: 0);
-        _notaSonando = eventoActual.idNota; // <-- AHORA ILUMINA LA NOTA EXACTA
+      final celda = eventoActual.columna < 0
+          ? null
+          : CeldaActiva(
+              estrofa: 0,
+              columna: eventoActual.columna,
+              esFila7: eventoActual.esFila7,
+              notaIndex: eventoActual.notaIndex,
+            );
+      if (_celdaActiva?.columna != celda?.columna ||
+          _celdaActiva?.esFila7 != celda?.esFila7 ||
+          _celdaActiva?.notaIndex != celda?.notaIndex ||
+          _notaSonando != eventoActual.idNota) {
+        _celdaActiva = celda;
+        _notaSonando = eventoActual.idNota;
         necesitaRedibujar = true;
       }
     } else {
-      if (_celdaActiva != null) {
+      if (_celdaActiva != null || _notaSonando != null) {
         _celdaActiva = null;
         _notaSonando = null;
         necesitaRedibujar = true;
       }
     }
 
-    if (bloque.conLetra && bloque.letraTimingsMs.isNotEmpty) {
+    if (idx >= 0 &&
+        _timing.letras.isEmpty &&
+        _bloques[idx].conLetra &&
+        _bloques[idx].letraTimingsMs.isNotEmpty) {
       int linea = 0;
-      for (int i = 0; i < bloque.letraTimingsMs.length; i++) {
-        if (msActual >= bloque.letraTimingsMs[i]) {
+      for (int i = 0; i < _bloques[idx].letraTimingsMs.length; i++) {
+        if (msActual >= _bloques[idx].letraTimingsMs[i]) {
           linea = i;
         } else {
           break;
@@ -166,30 +247,65 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
       }
     }
 
+    final nuevaLetraTiming = _letraTimingEn(_pos);
+    if (nuevaLetraTiming?.id != _letraTimingActiva?.id) {
+      _letraTimingActiva = nuevaLetraTiming;
+      necesitaRedibujar = true;
+    }
+
     if (necesitaRedibujar && mounted) {
       setState(() {});
     }
   }
 
+  void _tocarNotaManual(ZamponaNota nota) {
+    unawaited(_service.tocar(nota.id));
+    setState(() => _notasManual.add(nota.id));
+    Future.delayed(const Duration(milliseconds: 220), () {
+      if (mounted) setState(() => _notasManual.remove(nota.id));
+    });
+  }
+
   void _calcularEventosDelBloque(BloqueAudio bloque) {
     _eventosDelBloque = [];
-    if (!bloque.tieneVisual) return;
+    final secuenciaNotas = _secuenciaNotasDelBloque(bloque);
+    final inicioBloque = bloque.inicioMs;
+    final indiceBloque = _bloques.indexOf(bloque);
+    final finBloque = indiceBloque >= 0 && indiceBloque + 1 < _bloques.length
+        ? _bloques[indiceBloque + 1].inicioMs
+        : _duracion?.inMilliseconds ?? 0;
 
-    final estrofas = widget.cancion.estrofas.where((e) => !e.vacia).toList();
-    if (bloque.estrofaRef < 0 || bloque.estrofaRef >= estrofas.length) return;
-    final estrofa = estrofas[bloque.estrofaRef];
-
-    List<MapEntry<int, String>> secuenciaNotas = []; 
-    for (int c = 0; c < estrofa.columnas.length; c++) {
-      final col = estrofa.columnas[c];
-      for (int i = 0; i < col.nota7.trim().length; i++) {
-        final char = col.nota7.trim()[i];
-        secuenciaNotas.add(MapEntry(c, char == '.' ? 'fila7_.' : 'fila7_$char'));
+    final timingNuevo = _timing.zampona
+        .where(
+          (timing) =>
+              timing.inicio.inMilliseconds >= inicioBloque &&
+              (finBloque <= inicioBloque ||
+                  timing.inicio.inMilliseconds < finBloque),
+        )
+        .toList()
+      ..sort((a, b) => a.inicio.compareTo(b.inicio));
+    if (timingNuevo.isNotEmpty) {
+      var indiceNota = 0;
+      for (final timing in timingNuevo) {
+        while (indiceNota < secuenciaNotas.length &&
+            secuenciaNotas[indiceNota].idNota != timing.notaId) {
+          indiceNota++;
+        }
+        final nota = indiceNota < secuenciaNotas.length
+            ? secuenciaNotas[indiceNota++]
+            : null;
+        _eventosDelBloque.add(
+          _EventoEnsayo(
+            columna: nota?.columna ?? -1,
+            esFila7: timing.fila == 7,
+            notaIndex: nota?.notaIndex ?? 0,
+            idNota: timing.notaId,
+            inicioMs: timing.inicio.inMilliseconds,
+            finMs: timing.fin.inMilliseconds,
+          ),
+        );
       }
-      for (int i = 0; i < col.nota6.trim().length; i++) {
-        final char = col.nota6.trim()[i];
-        secuenciaNotas.add(MapEntry(c, char == '.' ? 'fila6_.' : 'fila6_$char'));
-      }
+      return;
     }
 
     // 🚀 FALLBACK PARA BIS: Si no tiene timing, busca el bloque anterior con la misma estrofa
@@ -204,7 +320,7 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
       }
     }
 
-    if (timingsToUse.isEmpty) return;
+    if (timingsToUse.isEmpty || secuenciaNotas.isEmpty) return;
 
     for (int i = 0; i < secuenciaNotas.length; i++) {
       if (i >= timingsToUse.length) break;
@@ -213,21 +329,83 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
       final fin = (i + 1 < timingsToUse.length) ? timingsToUse[i + 1] : inicio + 400;
 
       _eventosDelBloque.add(_EventoEnsayo(
-        columna: secuenciaNotas[i].key,
-        esFila7: secuenciaNotas[i].value.startsWith('fila7'),
-        idNota: secuenciaNotas[i].value,
+        columna: secuenciaNotas[i].columna,
+        esFila7: secuenciaNotas[i].esFila7,
+        notaIndex: secuenciaNotas[i].notaIndex,
+        idNota: secuenciaNotas[i].idNota,
         inicioMs: inicio,
         finMs: fin,
       ));
     }
   }
 
+  List<_NotaPartitura> _secuenciaNotasDelBloque(BloqueAudio bloque) {
+    if (!bloque.tieneVisual) return [];
+    final estrofas = widget.cancion.estrofas.where((e) => !e.vacia).toList();
+    if (bloque.estrofaRef < 0 || bloque.estrofaRef >= estrofas.length) return [];
+    final estrofa = estrofas[bloque.estrofaRef];
+    final notas = <_NotaPartitura>[];
+
+    for (var columna = 0; columna < estrofa.columnas.length; columna++) {
+      final columnaNotas = estrofa.columnas[columna];
+      final fila7 = columnaNotas.nota7.trim();
+      for (var index = 0; index < fila7.length; index++) {
+        notas.add(
+          _NotaPartitura(
+            columna: columna,
+            esFila7: true,
+            notaIndex: index,
+            idNota: 'fila7_${fila7[index]}',
+          ),
+        );
+      }
+      final fila6 = columnaNotas.nota6.trim();
+      for (var index = 0; index < fila6.length; index++) {
+        notas.add(
+          _NotaPartitura(
+            columna: columna,
+            esFila7: false,
+            notaIndex: index,
+            idNota: 'fila6_${fila6[index]}',
+          ),
+        );
+      }
+    }
+    return notas;
+  }
+
+  void _calcularEventosGlobales() {
+    _eventosDelBloque = _timing.zampona
+        .map(
+          (timing) => _EventoEnsayo(
+            columna: -1,
+            esFila7: timing.fila == 7,
+            notaIndex: 0,
+            idNota: timing.notaId,
+            inicioMs: timing.inicio.inMilliseconds,
+            finMs: timing.fin.inMilliseconds,
+          ),
+        )
+        .toList()
+      ..sort((a, b) => a.inicioMs.compareTo(b.inicioMs));
+  }
+
+  TimingLetra? _letraTimingEn(Duration posicion) {
+    for (final letra in _timing.letras) {
+      if (posicion >= letra.inicio && posicion < letra.fin) {
+        return letra;
+      }
+    }
+    return null;
+  }
+
   String get _letraActual {
+    if (_timing.letras.isNotEmpty) return _letraTimingActiva?.texto ?? '';
     final b = _bloqueActual >= 0 && _bloqueActual < _bloques.length ? _bloques[_bloqueActual] : null;
     if (b == null || !b.conLetra || !widget.cancion.tieneLetra) return '';
     final lineas = widget.cancion.letras.first.texto.split('\n').where((l) => l.trim().isNotEmpty).toList();
     if (lineas.isEmpty) return '';
-    return lineas[_lineaLetraActiva.clamp(0, lineas.length - 1)];
+    return lineas[_lineaLetraActiva.clamp(0, lineas.length - 1).toInt()];
   }
 
   List<EstrofaNumerofonia> get _estrofasAMostrar {
@@ -245,89 +423,135 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
 
     return ToolScaffold(
       titulo: widget.cancion.titulo,
-      subtitulo: 'Modo Ensayo con Audio',
+      subtitulo: 'Modo ensayo táctil',
       onCerrar: () { _player.pause(); Navigator.pop(context); },
-      body: Column(
-        children: [
-          Expanded(
-            flex: 3,
-            child: Container(
-              margin: const EdgeInsets.all(Sp.sm),
-              padding: const EdgeInsets.all(Sp.sm),
-              decoration: BoxDecoration(
-                color: const Color(0xFF14080A),
-                borderRadius: Rad.rMd,
-                border: Border.all(color: AppColors.dorado.withOpacity(0.3)),
-              ),
-              child: Center(
-                child: _estrofasAMostrar.isEmpty
-                    ? Text('Esperando estrofa...', style: AppType.caption.copyWith(color: AppColors.dorado.withOpacity(0.5)))
-                    : FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: VisorNumerofonia(
-                          estrofas: _estrofasAMostrar,
-                          escala: 1.2,
-                          fondoOscuro: true,
-                          celdaActiva: _celdaActiva,
+      backgroundColor: const Color(0xFF14080A),
+      body: Container(
+        color: const Color(0xFF14080A),
+        child: Column(
+          children: [
+            Expanded(
+              flex: 5,
+              child: Container(
+                width: double.infinity,
+                margin: const EdgeInsets.all(Sp.sm),
+                padding: const EdgeInsets.all(Sp.sm),
+                decoration: BoxDecoration(
+                  color: AppColors.granateOscuro,
+                  borderRadius: Rad.rMd,
+                  border: Border.all(color: AppColors.dorado.withOpacity(0.3)),
+                ),
+                child: Center(
+                  child: _estrofasAMostrar.isEmpty
+                      ? Text(
+                          'Esperando partitura…',
+                          style: AppType.caption.copyWith(
+                            color: AppColors.dorado.withOpacity(0.7),
+                          ),
+                        )
+                      : FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: VisorNumerofonia(
+                            estrofas: _estrofasAMostrar,
+                            escala: 1.2,
+                            fondoOscuro: true,
+                            celdaActiva: _celdaActiva,
+                          ),
                         ),
-                      ),
-              ),
-            ),
-          ),
-          
-          Container(
-            height: 50,
-            padding: const EdgeInsets.symmetric(horizontal: Sp.lg),
-            child: Center(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 300),
-                child: Text(
-                  _letraActual.isEmpty ? '♪ (Sin letra en este bloque) ♪' : _letraActual,
-                  key: ValueKey(_letraActual),
-                  textAlign: TextAlign.center,
-                  style: AppType.body.copyWith(color: AppColors.dorado, fontSize: 18, fontStyle: FontStyle.italic),
                 ),
               ),
             ),
-          ),
-
-          Expanded(
-            flex: 5,
-            child: Row(
-              children: [
-                Expanded(
-                  flex: 6,
-                  child: ZamponaWidget(
-                    brillando: _notaSonando != null ? {_notaSonando!} : {}, 
-                    onTapNota: null,
+            SizedBox(
+              height: 64,
+              child: Center(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Sp.md,
+                    vertical: Sp.xs,
                   ),
-                ),
-                Expanded(
-                  flex: 3,
-                  child: Padding(
-                    padding: const EdgeInsets.all(Sp.sm),
-                    child: ControlesEnsayo(
-                      reproduciendo: _player.playing,
-                      velocidad: _velocidad,
-                      bucle: _bucle,
-                      posMs: _pos.inMilliseconds.toDouble(),
-                      totalMs: (_duracion?.inMilliseconds ?? 1).toDouble(),
-                      onPlay: () async {
-                        if (_player.processingState == ProcessingState.completed) await _player.seek(Duration.zero);
-                        _player.play();
-                      },
-                      onPause: () => _player.pause(),
-                      onStop: () { _player.pause(); _player.seek(Duration.zero); },
-                      onToggleBucle: () => setState(() => _bucle = !_bucle),
-                      onVelocidad: (v) { setState(() => _velocidad = v); _player.setSpeed(v); },
-                      onSeek: (v) => _player.seek(Duration(milliseconds: v.toInt())),
+                  decoration: BoxDecoration(
+                    color: _letraTimingActiva == null
+                        ? Colors.transparent
+                        : AppColors.granate.withOpacity(0.7),
+                    borderRadius: Rad.rPill,
+                    border: _letraTimingActiva == null
+                        ? null
+                        : Border.all(
+                            color: AppColors.dorado.withOpacity(0.65),
+                          ),
+                  ),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 300),
+                    child: Text(
+                      _letraActual.isEmpty
+                          ? '♪ (Sin letra en este momento) ♪'
+                          : _letraActual,
+                      key: ValueKey(_letraTimingActiva?.id ?? _letraActual),
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppType.body.copyWith(
+                        color: AppColors.dorado,
+                        fontSize: 18,
+                        fontStyle: FontStyle.italic,
+                      ),
                     ),
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
-        ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Sp.sm),
+              child: ControlesEnsayo(
+                reproduciendo: _player.playing,
+                velocidad: _velocidad,
+                bucle: _bucle,
+                posMs: _pos.inMilliseconds.toDouble(),
+                totalMs: (_duracion?.inMilliseconds ?? 1).toDouble(),
+                onPlay: () async {
+                  if (_player.processingState == ProcessingState.completed) {
+                    await _player.seek(Duration.zero);
+                  }
+                  _player.play();
+                },
+                onPause: () => _player.pause(),
+                onStop: () {
+                  _player.pause();
+                  _player.seek(Duration.zero);
+                },
+                onToggleBucle: () => setState(() => _bucle = !_bucle),
+                onVelocidad: (v) {
+                  setState(() => _velocidad = v);
+                  _player.setSpeed(v);
+                },
+                onSeek: (v) => _player.seek(Duration(milliseconds: v.toInt())),
+              ),
+            ),
+            Expanded(
+              flex: 3,
+              child: Container(
+                width: double.infinity,
+                margin: const EdgeInsets.fromLTRB(Sp.sm, Sp.sm, Sp.sm, Sp.md),
+                padding: const EdgeInsets.all(Sp.xs),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF24060D),
+                  borderRadius: Rad.rMd,
+                  border: Border.all(
+                    color: AppColors.dorado.withOpacity(0.25),
+                  ),
+                ),
+                child: ZamponaWidget(
+                  brillando: {
+                    ..._notasManual,
+                    if (_notaSonando != null) _notaSonando!,
+                  },
+                  onTapNota: _tocarNotaManual,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
