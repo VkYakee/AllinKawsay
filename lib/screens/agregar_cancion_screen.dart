@@ -243,7 +243,7 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
       agrupacionInterprete: _agrupacionCtrl.text.trim(),
       numerofonia: cancionOriginal.numerofonia,
       estrofas: _estrofas.map((e) => e.copy()).toList(),
-      letra: _letras.map((l) => l.texto).join('\\n\\n'),
+      letra: _letras.map((l) => l.texto).join('\n\n'),
       letras: _letras.map((l) => l.copy()).toList(),
       setlist: _setlist.map((b) => b.copy()).toList(),
       imagenUrl: _imagenUrl ?? '',
