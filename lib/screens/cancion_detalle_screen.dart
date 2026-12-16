@@ -97,9 +97,15 @@ class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
     final cancion = _cancionActual;
     try {
       await _player.seleccionar(cancion, reproducir: false);
-      final duracion = _player.player.duration;
+      var duracion = _player.player.duration;
+      if (duracion == null || duracion <= Duration.zero) {
+        duracion = await _player.player.durationStream
+            .where((valor) => valor != null && valor > Duration.zero)
+            .map((valor) => valor!)
+            .first
+            .timeout(const Duration(seconds: 15));
+      }
       if (_player.cancionActualId != cancion.id ||
-          duracion == null ||
           duracion <= Duration.zero) {
         throw StateError('No se pudo cargar el audio de esta canción.');
       }
