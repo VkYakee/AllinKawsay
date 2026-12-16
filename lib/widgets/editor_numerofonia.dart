@@ -62,7 +62,7 @@ class _EditorNumerofoniaState extends State<EditorNumerofonia> {
             children: [
               Expanded(
                 child: AppButton(
-                  label: 'HERRAMIENTAS DE GRABACIÓN',
+                  label: 'DIGITAR NUMEROFONÍA CON ZAMPOÑA',
                   icon: Icons.piano,
                   variant: AppButtonVariant.secondary,
                   onPressed: _abrirHerramientas,
