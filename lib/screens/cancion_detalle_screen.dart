@@ -16,7 +16,6 @@ import '../widgets/cancion_detalle/cancion_tab_info.dart';
 import '../widgets/cancion_detalle/cancion_tab_letra.dart';
 import 'agregar_cancion_screen.dart';
 import 'compartir_imagen_screen.dart';
-import 'editor_timing_screen.dart';
 import 'modo_ensayo_screen.dart';
 import 'presentacion_screen.dart';
 
@@ -93,34 +92,6 @@ class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
     }
   }
 
-  Future<void> _abrirEditorTiming() async {
-    final cancion = _cancionActual;
-    try {
-      await _player.seleccionar(cancion, reproducir: false);
-      final duracion = _player.player.duration;
-      if (_player.cancionActualId != cancion.id ||
-          duracion == null ||
-          duracion <= Duration.zero) {
-        throw StateError('No se pudo cargar el audio de esta canción.');
-      }
-      if (!mounted) return;
-      await Navigator.push<void>(
-        context,
-        MaterialPageRoute(
-          builder: (_) => EditorTimingScreen(
-            cancion: cancion,
-            duracionAudio: duracion,
-          ),
-        ),
-      );
-    } catch (error, stackTrace) {
-      debugPrint('Error al abrir el editor de timing: $error\n$stackTrace');
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No se pudo abrir el editor de timing.')),
-      );
-    }
-  }
 
   Future<void> _compartir() async {
     final c = _cancionActual;
@@ -245,10 +216,6 @@ class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
                           onPracticar: () {
                             Navigator.push(context, MaterialPageRoute(builder: (_) => ModoEnsayoScreen(cancion: c)));
                           },
-                          onEditarTiming:
-                              esAdmin && c.audioUrl.isNotEmpty
-                                  ? _abrirEditorTiming
-                                  : null,
                         ),
                         CancionPartituraFija(cancion: c),
                         if (widget.cola.length > 1)
