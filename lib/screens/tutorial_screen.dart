@@ -59,7 +59,6 @@ class _TutorialScreenState extends State<TutorialScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final page = _pages[_index];
     return Scaffold(
       backgroundColor: AppColors.granateOscuro,
       body: DecoratedBox(

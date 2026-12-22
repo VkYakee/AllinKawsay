@@ -35,7 +35,6 @@ class CancionFormMedia extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final onSurface = Theme.of(context).colorScheme.onSurface;
     return AppCard(
       padding: const EdgeInsets.all(Sp.lg),
       child: Column(

@@ -49,6 +49,7 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
   final _agrupacionCtrl = TextEditingController();
   final AudioPlayer _previewPlayer = AudioPlayer();
   late final StreamSubscription<PlayerState> _previewSubscription;
+  StreamSubscription<List<Categoria>>? _categoriasSub;
   List<String> _agrupacionesGuardadas = [];
   final _tagsCtrl = TextEditingController();
   final _videoCtrl = TextEditingController();
@@ -75,7 +76,7 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
     super.initState();
     _cargarAgrupaciones();
     _previewSubscription = _previewPlayer.playerStateStream.listen((_) { if (mounted) setState(() {}); });
-    CategoriaService().listar().listen((lista) {
+    _categoriasSub = CategoriaService().listar().listen((lista) {
       if (mounted) setState(() { _categorias = lista; _cargandoCategorias = false; });
     });
     final inicial = widget.cancion ?? widget.borrador;
@@ -122,18 +123,28 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
     _tituloCtrl.dispose(); _autorCtrl.dispose(); _ritmoCtrl.dispose();
     _regionCtrl.dispose(); _agrupacionCtrl.dispose(); _tagsCtrl.dispose(); _videoCtrl.dispose();
     _previewSubscription.cancel();
+    _categoriasSub?.cancel();
     _previewPlayer.dispose();
     super.dispose();
   }
 
   Future<void> _subirImagen() async {
-    if (!await PermisosService.pedirGaleria(context)) return;
+    if (!await PermisosService.pedirGaleria(context) || !mounted) return;
     final x = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85);
-    if (x == null) return;
+    if (x == null || !mounted) return;
     setState(() => _subiendoImagen = true);
     try {
-      _imagenUrl = await StorageService().subirFoto(File(x.path), 'imagenes_canciones');
-    } finally { setState(() => _subiendoImagen = false); }
+      final url = await StorageService().subirFoto(File(x.path), 'imagenes_canciones');
+      if (mounted) _imagenUrl = url;
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('No se pudo subir la imagen: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _subiendoImagen = false);
+    }
   }
 
   Future<void> _subirAudio() async {
@@ -198,7 +209,7 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
         await _previewPlayer.stop();
         if (usarArchivoLocal) {
           try {
-            await _previewPlayer.setFilePath(localPath!);
+            await _previewPlayer.setFilePath(localPath);
             _previewSourceKey = sourceKey;
           } catch (_) {
             // Si el temporal ya no está disponible, reproduce desde Cloudinary.
@@ -266,7 +277,7 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
       }
       final duracionFinal = duracion;
       if (player.cancionActualId != cancion.id ||
-          duracionFinal == null || duracionFinal <= Duration.zero) {
+          duracionFinal <= Duration.zero) {
         throw StateError('No se pudo cargar el audio de esta canción.');
       }
       if (!mounted) return;
@@ -290,16 +301,30 @@ class _AgregarCancionScreenState extends State<AgregarCancionScreen> {
 
   Future<void> _guardar() async {
     if (!_formKey.currentState!.validate()) return;
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Debes iniciar sesión para guardar.')),
+      );
+      return;
+    }
     setState(() => _guardando = true);
     try {
       await _guardarAgrupacionUsada();
-      final user = FirebaseAuth.instance.currentUser!;
       final c = Cancion(
         id: widget.cancion?.id ?? '', titulo: _tituloCtrl.text.trim(), autor: _autorCtrl.text.trim(), tipo: _tipo, ritmo: _ritmoCtrl.text.trim(), region: _regionCtrl.text.trim(), agrupacionInterprete: _agrupacionCtrl.text.trim(), numerofonia: '', estrofas: _estrofas, letra: _letras.map((l) => l.texto).join('\n\n'), letras: _letras, setlist: _setlist, imagenUrl: _imagenUrl ?? '', audioUrl: _audioUrl ?? '', videoUrl: _videoCtrl.text.trim(), descripcion: '', tags: _tagsCtrl.text.split(',').map((t) => t.trim()).where((t) => t.isNotEmpty).toList(), categoriaId: _categoriaId, creadoPor: widget.cancion?.creadoPor ?? widget.borrador?.creadoPor ?? user.uid, creadorNombre: widget.cancion?.creadorNombre ?? widget.borrador?.creadorNombre ?? user.displayName ?? 'Admin', reproducciones: widget.cancion?.reproducciones ?? 0,
       );
       if (widget.cancion == null) { await CancionService().agregar(c); } else { await CancionService().actualizar(widget.cancion!.id, c.toMapEditar()); }
       if (mounted) Navigator.pop(context, true);
-    } finally { setState(() => _guardando = false); }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('No se pudo guardar la canción: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _guardando = false);
+    }
   }
 
   @override

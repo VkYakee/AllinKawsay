@@ -1,5 +1,6 @@
 // lib/screens/compartir_app_screen.dart
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
@@ -75,15 +76,19 @@ class _CompartirAppScreenState extends State<CompartirAppScreen> {
   }
 
   Future<List<int>?> _descargarBytes(String url) async {
+    final client = HttpClient();
     try {
-      final client = HttpClient();
       final request = await client.getUrl(Uri.parse(url));
       final response = await request.close();
       if (response.statusCode != 200) return null;
       final builder = BytesBuilder(copy: false);
       await for (final chunk in response) builder.add(chunk);
       return builder.takeBytes();
-    } catch (_) { return null; }
+    } catch (_) {
+      return null;
+    } finally {
+      client.close();
+    }
   }
 
   @override

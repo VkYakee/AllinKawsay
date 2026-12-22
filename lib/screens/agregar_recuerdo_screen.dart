@@ -45,16 +45,23 @@ class _AgregarRecuerdoScreenState extends State<AgregarRecuerdoScreen> {
     }
   }
 
+  @override
+  void dispose() {
+    _tituloCtrl.dispose();
+    _descripcionCtrl.dispose();
+    super.dispose();
+  }
+
   Future<void> _agregarFoto() async {
-    if (!await PermisosService.pedirGaleria(context)) return;
+    if (!await PermisosService.pedirGaleria(context) || !mounted) return;
     final x = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85);
-    if (x != null) setState(() => _fotosNuevas.add(File(x.path)));
+    if (x != null && mounted) setState(() => _fotosNuevas.add(File(x.path)));
   }
 
   Future<void> _agregarVideo() async {
-    if (!await PermisosService.pedirVideos(context)) return;
+    if (!await PermisosService.pedirVideos(context) || !mounted) return;
     final res = await FilePicker.platform.pickFiles(type: FileType.video);
-    if (res != null && res.files.single.path != null) {
+    if (res != null && res.files.single.path != null && mounted) {
       setState(() => _videosNuevos.add(File(res.files.single.path!)));
     }
   }
@@ -62,7 +69,7 @@ class _AgregarRecuerdoScreenState extends State<AgregarRecuerdoScreen> {
   Future<void> _importarDesdeNube() async {
     try {
       final res = await FilePicker.platform.pickFiles(allowMultiple: true, type: FileType.media);
-      if (res != null && res.files.isNotEmpty) {
+      if (res != null && res.files.isNotEmpty && mounted) {
         setState(() {
           for (var file in res.files) {
             if (file.path == null) continue;
@@ -82,17 +89,23 @@ class _AgregarRecuerdoScreenState extends State<AgregarRecuerdoScreen> {
 
   Future<void> _guardar() async {
     if (!_formKey.currentState!.validate()) return;
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Debes iniciar sesión para guardar.')),
+      );
+      return;
+    }
     setState(() => _guardando = true);
     try {
-      final user = FirebaseAuth.instance.currentUser!;
       final fotosSubidas = <String>[];
       for (var f in _fotosNuevas) {
-        setState(() => _progreso = 'Subiendo foto...');
+        if (mounted) setState(() => _progreso = 'Subiendo foto...');
         fotosSubidas.add(await _storage.subirFoto(f, 'recuerdos'));
       }
       final videosSubidos = <String>[];
       for (var v in _videosNuevos) {
-        setState(() => _progreso = 'Subiendo video...');
+        if (mounted) setState(() => _progreso = 'Subiendo video...');
         videosSubidos.add(await _storage.subirVideo(v, 'recuerdos'));
       }
       final r = Recuerdo(
@@ -102,7 +115,15 @@ class _AgregarRecuerdoScreenState extends State<AgregarRecuerdoScreen> {
       );
       if (widget.recuerdo == null) { await _service.agregar(r); } else { await _service.actualizar(widget.recuerdo!.id, r); }
       if (mounted) Navigator.pop(context);
-    } finally { if (mounted) setState(() => _guardando = false); }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('No se pudo guardar el recuerdo: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _guardando = false);
+    }
   }
 
   @override

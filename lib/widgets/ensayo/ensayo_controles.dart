@@ -57,10 +57,15 @@ class EnsayoControles extends StatelessWidget {
         Expanded(
           child: SliderTheme(
             data: SliderTheme.of(context).copyWith(activeTrackColor: AppColors.dorado, thumbColor: AppColors.dorado, trackHeight: 3),
-            child: Slider(
-              value: audioPos.clamp(0, audioTotal),
-              max: audioTotal > 0 ? audioTotal : 1,
-              onChanged: onAudioSeek,
+            child: Builder(
+              builder: (_) {
+                final safeMax = audioTotal > 0 ? audioTotal : 1.0;
+                return Slider(
+                  value: audioPos.clamp(0.0, safeMax).toDouble(),
+                  max: safeMax,
+                  onChanged: audioTotal > 0 ? onAudioSeek : null,
+                );
+              },
             ),
           ),
         ),

@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../design/design.dart';
-import '../theme/colors.dart';
 
 class SocialButtons extends StatelessWidget {
   const SocialButtons({super.key});

@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 import '../design/design.dart';
 import '../models/recuerdo.dart';
-import '../models/usuario.dart';
 import '../services/recuerdo_service.dart';
 import '../services/usuario_service.dart';
 import '../widgets/recuerdos/recuerdo_card.dart';
@@ -17,7 +16,6 @@ class RecuerdosScreen extends StatefulWidget {
 
 class _RecuerdosScreenState extends State<RecuerdosScreen> {
   final _service = RecuerdoService();
-  Usuario? _usuario;
   bool _esAdmin = false;
 
   @override
@@ -28,18 +26,18 @@ class _RecuerdosScreenState extends State<RecuerdosScreen> {
 
   Future<void> _cargarUsuario() async {
     final u = await UsuarioService().miUsuarioActual();
-    if (mounted) setState(() { _usuario = u; _esAdmin = u?.esAdmin ?? false; });
+    if (mounted) setState(() { _esAdmin = u?.esAdmin ?? false; });
   }
 
   Future<void> _eliminar(Recuerdo r) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (dialogCtx) => AlertDialog(
         title: const Text('Eliminar recuerdo'),
         content: Text('¿Eliminar "${r.titulo}"? Esta acción no se puede deshacer.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
-          TextButton(onPressed: () => Navigator.pop(context, true), style: TextButton.styleFrom(foregroundColor: Colors.red), child: const Text('Eliminar')),
+          TextButton(onPressed: () => Navigator.pop(dialogCtx, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(dialogCtx, true), style: TextButton.styleFrom(foregroundColor: Colors.red), child: const Text('Eliminar')),
         ],
       ),
     );

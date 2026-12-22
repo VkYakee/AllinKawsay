@@ -1,7 +1,6 @@
 // lib/widgets/ensayo/ensayo_modos.dart
 import 'package:flutter/material.dart';
 import '../../design/design.dart';
-import '../../theme/colors.dart';
 
 class EnsayoModos extends StatelessWidget {
   final String modo; // 'audio', 'solo7', 'solo6'

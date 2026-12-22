@@ -35,8 +35,6 @@ class _ExportarRespaldoScreenState extends State<ExportarRespaldoScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final onSurface = Theme.of(context).colorScheme.onSurface;
-
     return AppScaffold(
       title: 'Exportar Respaldo',
       body: ListView(

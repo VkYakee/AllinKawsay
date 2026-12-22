@@ -1,7 +1,6 @@
 // lib/screens/grabar_timing_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../data/zampona_catalogo.dart';
 import '../design/design.dart';
 import '../models/numerofonia.dart';
 import '../models/zampona_nota.dart';

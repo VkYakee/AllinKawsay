@@ -5,7 +5,6 @@ import '../models/recuerdo.dart';
 import '../models/usuario.dart';
 import '../services/recuerdo_cache_service.dart';
 import '../services/usuario_service.dart';
-import '../theme/colors.dart';
 import '../widgets/recuerdo/galeria_fotos.dart';
 import '../widgets/recuerdo/video_player_card.dart';
 import '../widgets/recuerdos/recuerdo_header.dart';
@@ -55,25 +54,29 @@ class _RecuerdoDetalleScreenState extends State<RecuerdoDetalleScreen> {
   Future<void> _editarNota() async {
     final ctrl = TextEditingController(
         text: _usuario?.notaRecuerdo(widget.recuerdo.id) ?? '');
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('Mi nota personal'),
-        content: TextField(controller: ctrl, maxLines: 4),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancelar')),
-          TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Guardar')),
-        ],
-      ),
-    );
-    if (ok == true) {
-      await UsuarioService().guardarNotaRecuerdo(
-          widget.recuerdo.id, ctrl.text);
-      _cargarUsuario();
+    try {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (dialogCtx) => AlertDialog(
+          title: const Text('Mi nota personal'),
+          content: TextField(controller: ctrl, maxLines: 4),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(dialogCtx, false),
+                child: const Text('Cancelar')),
+            TextButton(
+                onPressed: () => Navigator.pop(dialogCtx, true),
+                child: const Text('Guardar')),
+          ],
+        ),
+      );
+      if (ok == true) {
+        await UsuarioService().guardarNotaRecuerdo(
+            widget.recuerdo.id, ctrl.text);
+        if (mounted) _cargarUsuario();
+      }
+    } finally {
+      ctrl.dispose();
     }
   }
 

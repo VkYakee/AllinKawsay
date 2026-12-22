@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../design/design.dart';
 import '../services/auth_service.dart';
-import '../theme/colors.dart';
 import '../widgets/auth/login_hero.dart';
 import '../widgets/auth/registro_form.dart';
 

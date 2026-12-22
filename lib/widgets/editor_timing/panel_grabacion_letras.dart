@@ -80,7 +80,10 @@ class _PanelGrabacionLetrasState extends State<PanelGrabacionLetras> {
                 onTap: () {
                   widget.onSeleccionar?.call(letra);
                   setState(() => _foco = index);
-                  widget.onSeek(letra.inicio);
+                  if (letra.inicio != Duration.zero ||
+                      letra.fin != Duration.zero) {
+                    widget.onSeek(letra.inicio);
+                  }
                 },
                 child: Container(
                   padding:

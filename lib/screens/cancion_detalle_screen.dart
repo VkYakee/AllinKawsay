@@ -107,7 +107,7 @@ class _CancionDetalleScreenState extends State<CancionDetalleScreen> {
       }
       final duracionFinal = duracion;
       if (_player.cancionActualId != cancion.id ||
-          duracionFinal == null || duracionFinal <= Duration.zero) {
+          duracionFinal <= Duration.zero) {
         throw StateError('No se pudo cargar el audio de esta canción.');
       }
       if (!mounted) return;

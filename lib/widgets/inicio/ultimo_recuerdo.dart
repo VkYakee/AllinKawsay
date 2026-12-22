@@ -5,7 +5,6 @@ import '../../design/design.dart';
 import '../../models/recuerdo.dart';
 import '../../screens/recuerdo_detalle_screen.dart';
 import '../../services/recuerdo_service.dart';
-import '../../theme/colors.dart';
 import 'estados.dart';
 
 class UltimoRecuerdo extends StatelessWidget {
