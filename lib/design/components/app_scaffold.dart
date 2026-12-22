@@ -1,7 +1,6 @@
 // lib/design/components/app_scaffold.dart
 import 'package:flutter/material.dart';
 import '../../theme/colors.dart';
-import '../tokens.dart';
 import '../typography.dart'; // <-- IMPORT AGREGADO
 
 class AppScaffold extends StatelessWidget {

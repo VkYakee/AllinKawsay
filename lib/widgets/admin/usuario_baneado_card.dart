@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 import '../../design/design.dart';
 import '../../models/usuario.dart';
-import '../../theme/colors.dart';
 
 class UsuarioBaneadoCard extends StatelessWidget {
   final Usuario usuario;

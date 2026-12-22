@@ -26,6 +26,7 @@ class _ActualizacionScreenState extends State<ActualizacionScreen> {
   String _mensaje = 'Preparando descarga...';
   String? _error;
   File? _apkFile;
+  bool _instaladorAbierto = false;
 
   @override
   void initState() {
@@ -35,7 +36,9 @@ class _ActualizacionScreenState extends State<ActualizacionScreen> {
 
   @override
   void dispose() {
-    _borrar();
+    if (!_instaladorAbierto) {
+      _borrar();
+    }
     super.dispose();
   }
 
@@ -89,6 +92,7 @@ class _ActualizacionScreenState extends State<ActualizacionScreen> {
     }
     try {
       await _channel.invokeMethod('instalarApk', {'path': _apkFile!.path});
+      _instaladorAbierto = true;
       Future.delayed(const Duration(seconds: 30), _borrar);
     } catch (e) {
       if (mounted) setState(() { _estado = _Estado.error; _error = 'No se pudo abrir el instalador: $e'; });
@@ -97,7 +101,6 @@ class _ActualizacionScreenState extends State<ActualizacionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final onSurface = Theme.of(context).colorScheme.onSurface;
     return PopScope(
       canPop: _estado != _Estado.descargando,
       child: Scaffold(

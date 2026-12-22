@@ -85,6 +85,7 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
   Duration? _duracion;
   StreamSubscription<Duration>? _subPos;
   StreamSubscription<Duration?>? _subDuracion;
+  StreamSubscription<PlayerState>? _subEstado;
 
   @override
   void initState() {
@@ -102,7 +103,8 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
       if (widget.cancion.audioUrl.isNotEmpty) {
         final tag = MediaItem(id: 'ensayo_${widget.cancion.id}', title: 'Ensayo: ${widget.cancion.titulo}', artist: 'Allin Kawsay');
         await _player.setAudioSource(AudioSource.uri(Uri.parse(widget.cancion.audioUrl), tag: tag));
-        
+        await _player.setLoopMode(_bucle ? LoopMode.one : LoopMode.off);
+
         _subPos = _player.createPositionStream(
           steps: 120,
           minPeriod: const Duration(milliseconds: 8),
@@ -113,6 +115,9 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
         });
         _subDuracion = _player.durationStream.listen((d) {
           if (mounted) setState(() => _duracion = d);
+        });
+        _subEstado = _player.playerStateStream.listen((_) {
+          if (mounted) setState(() {});
         });
       }
     } catch (e) {
@@ -167,6 +172,8 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     _subPos?.cancel();
     _subDuracion?.cancel();
+    _subEstado?.cancel();
+    _player.setLoopMode(LoopMode.off);
     _player.pause();
     _service.detener();
     super.dispose();
@@ -549,7 +556,11 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
                   _player.pause();
                   _player.seek(Duration.zero);
                 },
-                onToggleBucle: () => setState(() => _bucle = !_bucle),
+                onToggleBucle: () {
+                  final nuevoBucle = !_bucle;
+                  setState(() => _bucle = nuevoBucle);
+                  _player.setLoopMode(nuevoBucle ? LoopMode.one : LoopMode.off);
+                },
                 onVelocidad: (v) {
                   setState(() => _velocidad = v);
                   _player.setSpeed(v);

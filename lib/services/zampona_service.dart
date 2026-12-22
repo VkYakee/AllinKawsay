@@ -17,6 +17,7 @@ class ZamponaService {
   final Map<String, Timer?> _fadeTimers = {};
 
   bool _inicializado = false;
+  Future<void>? _initFuture;
   ZamponaModo _modo = ZamponaModo.sostenido;
   ZamponaModo get modo => _modo;
 
@@ -35,8 +36,17 @@ class ZamponaService {
 
   Future<void> init() async {
     if (_inicializado) return;
-    _inicializado = true;
+    if (_initFuture != null) return _initFuture;
+    _initFuture = _cargarAudios();
+    try {
+      await _initFuture;
+      _inicializado = true;
+    } finally {
+      _initFuture = null;
+    }
+  }
 
+  Future<void> _cargarAudios() async {
     // Usamos Future.wait para cargar los 13 audios AL MISMO TIEMPO.
     // Esto reduce el tiempo de carga de ~3 segundos a ~300 milisegundos.
     await Future.wait(zamponaNotas.map((nota) async {

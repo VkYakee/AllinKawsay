@@ -18,9 +18,18 @@ class MiniPlayer extends StatelessWidget {
     final cola = service.cola;
     for (final item in cola) { if (item.id == id) { cancion = item; break; } }
     if (cancion == null) {
-      final doc = await FirebaseFirestore.instance.collection('canciones').doc(id).get();
-      if (!doc.exists || !context.mounted) return;
-      cancion = Cancion.fromDoc(doc);
+      try {
+        final doc = await FirebaseFirestore.instance.collection('canciones').doc(id).get();
+        if (!doc.exists || !context.mounted) return;
+        cancion = Cancion.fromDoc(doc);
+      } catch (_) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('No se pudo cargar la canción.')),
+          );
+        }
+        return;
+      }
     }
     if (!context.mounted) return;
     final canciones = cola.isNotEmpty ? cola : <Cancion>[cancion];

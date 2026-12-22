@@ -46,7 +46,7 @@ jobs:
         run: |
           # Evita el endpoint de GitHub Releases que respondió HTTP 504 en el runner.
           # downloads.gradle.org sirve la misma distribución oficial directamente.
-          sed -i 's#https\\?://[^/]*/gradle/gradle-distributions/releases/download/v\\([0-9.]*\\)/gradle-\\([0-9.]*\\)-all.zip#https://downloads.gradle.org/distributions/gradle-\\2-all.zip#' android/gradle/wrapper/gradle-wrapper.properties
+          sed -E -i 's#https\\?://[^/]*/gradle/gradle-distributions/releases/download/v([0-9.]+)/gradle-([0-9.]+)-all\.zip#https://downloads.gradle.org/distributions/gradle-\2-all.zip#' android/gradle/wrapper/gradle-wrapper.properties
           echo "Gradle distribution configurada:"
           grep '^distributionUrl=' android/gradle/wrapper/gradle-wrapper.properties
 

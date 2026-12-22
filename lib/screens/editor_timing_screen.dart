@@ -122,8 +122,12 @@ class _EditorTimingScreenState extends State<EditorTimingScreen> {
       });
     }
     if (widget.cancion.audioUrl.isEmpty) {
-      _errorWaveform = 'Esta canción no tiene audio disponible.';
-      _cargandoWaveform = false;
+      if (mounted) {
+        setState(() {
+          _errorWaveform = 'Esta canción no tiene audio disponible.';
+          _cargandoWaveform = false;
+        });
+      }
       return;
     }
 
@@ -251,6 +255,7 @@ class _EditorTimingScreenState extends State<EditorTimingScreen> {
       _timing = _historial.removeLast();
       _letraSel = null;
       _zamponaSel = null;
+      _tablaSel = null;
     });
     _autoGuardar();
   }
@@ -262,6 +267,7 @@ class _EditorTimingScreenState extends State<EditorTimingScreen> {
       _timing = _futuro.removeLast();
       _letraSel = null;
       _zamponaSel = null;
+      _tablaSel = null;
     });
     _autoGuardar();
   }
@@ -598,6 +604,7 @@ class _EditorTimingScreenState extends State<EditorTimingScreen> {
             tooltip: 'Guardar',
             icon: const Icon(Icons.save_outlined),
             onPressed: () async {
+              _saveDebounce?.cancel();
               try {
                 await _timingService.guardar(widget.cancion.id, _timing);
                 if (!mounted) return;
@@ -652,7 +659,8 @@ class _EditorTimingScreenState extends State<EditorTimingScreen> {
   }
 
   Widget _buildModoSelector() {
-    return Padding(
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Row(
         children: [
@@ -661,12 +669,18 @@ class _EditorTimingScreenState extends State<EditorTimingScreen> {
           _chipModo('Zampoña', ModoEdicion.zampona, Icons.music_note),
           const SizedBox(width: 8),
           _chipModo('Tabla', ModoEdicion.numerofonia, Icons.grid_on),
-          const Spacer(),
+          const SizedBox(width: 8),
           IconButton(
             icon: Icon(_snap ? Icons.grid_on : Icons.grid_off),
             tooltip: 'Snap',
             onPressed: () => setState(() => _snap = !_snap),
           ),
+          if (_zamponaSel != null)
+            IconButton(
+              icon: const Icon(Icons.delete_outline),
+              tooltip: 'Eliminar nota seleccionada',
+              onPressed: () => _eliminarZampona(_zamponaSel!),
+            ),
           TextButton(
             onPressed: _timing.zampona.isEmpty
                 ? null
@@ -699,6 +713,8 @@ class _EditorTimingScreenState extends State<EditorTimingScreen> {
     final posTxt = _fmt(_posicion);
     final totalTxt = _fmt(widget.duracionAudio);
     final colors = Theme.of(context).colorScheme;
+    final totalMs = widget.duracionAudio.inMilliseconds;
+    final safeMax = totalMs > 0 ? totalMs.toDouble() : 1.0;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -715,59 +731,64 @@ class _EditorTimingScreenState extends State<EditorTimingScreen> {
             ),
             child: Slider(
               min: 0,
-              max: widget.duracionAudio.inMilliseconds.toDouble(),
+              max: safeMax,
               value: _posicion.inMilliseconds
-                  .clamp(0, widget.duracionAudio.inMilliseconds)
+                  .clamp(0, safeMax.toInt())
                   .toDouble(),
-              onChanged: (v) => _seek(Duration(milliseconds: v.round())),
+              onChanged: totalMs > 0
+                  ? (v) => _seek(Duration(milliseconds: v.round()))
+                  : null,
             ),
           ),
-          Row(
-            children: [
-              IconButton(
-                icon: const Icon(Icons.skip_previous),
-                onPressed: () => _seek(Duration.zero),
-              ),
-              IconButton(
-                iconSize: 36,
-                icon: Icon(
-                  _reproduciendo ? Icons.pause_circle : Icons.play_circle,
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.skip_previous),
+                  onPressed: () => _seek(Duration.zero),
                 ),
-                onPressed: _togglePlay,
-              ),
-              IconButton(
-                icon: const Icon(Icons.skip_next),
-                onPressed: () => _seek(widget.duracionAudio),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                '$posTxt / $totalTxt',
-                style: const TextStyle(
-                  fontFeatures: [FontFeature.tabularFigures()],
+                IconButton(
+                  iconSize: 36,
+                  icon: Icon(
+                    _reproduciendo ? Icons.pause_circle : Icons.play_circle,
+                  ),
+                  onPressed: _togglePlay,
                 ),
-              ),
-              const Spacer(),
-              DropdownButton<double>(
-                value: _velocidad,
-                items: const [
-                  DropdownMenuItem(value: 0.5, child: Text('0.5×')),
-                  DropdownMenuItem(value: 0.75, child: Text('0.75×')),
-                  DropdownMenuItem(value: 1.0, child: Text('1×')),
-                ],
-                onChanged: (v) {
-                  if (v != null) _cambiarVelocidad(v);
-                },
-              ),
-              const SizedBox(width: 8),
-              IconButton(
-                icon: const Icon(Icons.zoom_out),
-                onPressed: () => _zoom(0.7),
-              ),
-              IconButton(
-                icon: const Icon(Icons.zoom_in),
-                onPressed: () => _zoom(1.4),
-              ),
-            ],
+                IconButton(
+                  icon: const Icon(Icons.skip_next),
+                  onPressed: () => _seek(widget.duracionAudio),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '$posTxt / $totalTxt',
+                  style: const TextStyle(
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                DropdownButton<double>(
+                  value: _velocidad,
+                  items: const [
+                    DropdownMenuItem(value: 0.5, child: Text('0.5×')),
+                    DropdownMenuItem(value: 0.75, child: Text('0.75×')),
+                    DropdownMenuItem(value: 1.0, child: Text('1×')),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) _cambiarVelocidad(v);
+                  },
+                ),
+                const SizedBox(width: 8),
+                IconButton(
+                  icon: const Icon(Icons.zoom_out),
+                  onPressed: () => _zoom(0.7),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.zoom_in),
+                  onPressed: () => _zoom(1.4),
+                ),
+              ],
+            ),
           ),
         ],
       ),

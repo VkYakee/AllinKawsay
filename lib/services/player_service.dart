@@ -151,9 +151,14 @@ class PlayerService {
       _puntoB = null;
       _bucle = false;
 
-      final artUri = c.imagenUrl.isNotEmpty
-          ? Uri.parse(c.imagenUrl)
-          : Uri.parse('https://raw.githubusercontent.com/VkYakee/AllinKawsay/main/assets/logo.png');
+      final defaultArt = Uri.parse(
+        'https://raw.githubusercontent.com/VkYakee/AllinKawsay/main/assets/logo.png',
+      );
+      final parsedArt =
+          c.imagenUrl.isNotEmpty ? Uri.tryParse(c.imagenUrl) : null;
+      final artUri = (parsedArt != null && parsedArt.hasScheme)
+          ? parsedArt
+          : defaultArt;
       final tag = MediaItem(
         id: c.id,
         album: 'Allin Kawsay',
@@ -163,13 +168,21 @@ class PlayerService {
       );
 
       final rutaCache = await AudioCacheService().rutaDe(c.id);
+      var cargoDesdeCache = false;
       if (rutaCache != null) {
-        await player.setAudioSource(AudioSource.file(rutaCache, tag: tag));
-        await player.setSpeed(1.0);
-        await player.setLoopMode(LoopMode.off);
-        if (reproducir) { await player.play(); } else { await player.pause(); }
-        AudioCacheService().marcarAcceso(c.id);
-      } else {
+        try {
+          await player.setAudioSource(AudioSource.file(rutaCache, tag: tag));
+          await player.setSpeed(1.0);
+          await player.setLoopMode(LoopMode.off);
+          if (reproducir) { await player.play(); } else { await player.pause(); }
+          AudioCacheService().marcarAcceso(c.id);
+          cargoDesdeCache = true;
+        } catch (e) {
+          debugPrint('⚠️ Error al reproducir desde caché, usando streaming: $e');
+          await AudioCacheService().borrar(c.id);
+        }
+      }
+      if (!cargoDesdeCache) {
         await player.setAudioSource(AudioSource.uri(Uri.parse(c.audioUrl), tag: tag));
         await player.setSpeed(1.0);
         await player.setLoopMode(LoopMode.off);

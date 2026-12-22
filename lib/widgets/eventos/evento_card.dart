@@ -132,8 +132,6 @@ class EventoCard extends StatelessWidget {
       ),
     );
   }
-
-  String _hora(DateTime d) => '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
 }
 
 class _BloqueFecha extends StatelessWidget {

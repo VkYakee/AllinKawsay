@@ -202,18 +202,15 @@ class EstrofaNumerofonia {
 
   static List<ColumnaNumerofonia> _eventosAColumnas(List<Map<String, dynamic>> eventos) {
     final cols = <ColumnaNumerofonia>[];
-    int hilera = 6;
     for (final e in eventos) {
       final tipo = (e['tipo'] as int?) ?? 1;
       final valor = (e['valor'] as String?) ?? '';
       if (tipo == 2) {
-        hilera = valor == '/' ? 7 : 6;
+        continue;
       } else if (tipo == 0) {
         cols.add(ColumnaNumerofonia(nota7: valor));
-        hilera = 7;
       } else {
         cols.add(ColumnaNumerofonia(nota6: valor));
-        hilera = 6;
       }
     }
     return cols;

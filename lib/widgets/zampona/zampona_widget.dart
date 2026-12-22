@@ -23,7 +23,9 @@ class ZamponaWidget extends StatelessWidget {
         const separacion = 3.0;
         final disponible = cons.maxWidth - (separacion * 6) - 24;
         final maxPorAltura = (cons.maxHeight - 20) / 2.2;
-        final diametro = (disponible / 7) < maxPorAltura ? (disponible / 7) : maxPorAltura;
+        final rawDiametro =
+            (disponible / 7) < maxPorAltura ? (disponible / 7) : maxPorAltura;
+        final diametro = rawDiametro > 0 ? rawDiametro : 0.0;
 
         return Center(
           child: Column(

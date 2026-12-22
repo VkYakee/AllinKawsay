@@ -17,6 +17,23 @@ class TimingService {
     return prefs.containsKey('$_prefLetras$cancionId');
   }
 
+  List<T> _decodificarLista<T>(
+    String? raw,
+    T Function(Map<String, dynamic>) fromJson,
+  ) {
+    if (raw == null) return <T>[];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return <T>[];
+      return decoded
+          .whereType<Map>()
+          .map((item) => fromJson(Map<String, dynamic>.from(item)))
+          .toList();
+    } catch (_) {
+      return <T>[];
+    }
+  }
+
   Future<TimingCancion> cargar(
     String cancionId,
     Duration duracionTotal,
@@ -26,25 +43,9 @@ class TimingService {
     final zamponaRaw = prefs.getString('$_prefZampona$cancionId');
     final tablaRaw = prefs.getString('$_prefTabla$cancionId');
 
-    final letras = letrasRaw == null
-        ? <TimingLetra>[]
-        : (jsonDecode(letrasRaw) as List)
-            .map((json) => TimingLetra.fromJson(json as Map<String, dynamic>))
-            .toList();
-
-    final zampona = zamponaRaw == null
-        ? <TimingZampona>[]
-        : (jsonDecode(zamponaRaw) as List)
-            .map(
-              (json) => TimingZampona.fromJson(json as Map<String, dynamic>),
-            )
-            .toList();
-
-    final tabla = tablaRaw == null
-        ? <TimingNumerofonia>[]
-        : (jsonDecode(tablaRaw) as List)
-            .map((json) => TimingNumerofonia.fromJson(json as Map<String, dynamic>))
-            .toList();
+    final letras = _decodificarLista(letrasRaw, TimingLetra.fromJson);
+    final zampona = _decodificarLista(zamponaRaw, TimingZampona.fromJson);
+    final tabla = _decodificarLista(tablaRaw, TimingNumerofonia.fromJson);
 
     return TimingCancion(
       letras: letras,

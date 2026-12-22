@@ -22,24 +22,28 @@ class NotaPersonalCard extends StatefulWidget {
 class _NotaPersonalCardState extends State<NotaPersonalCard> {
   Future<void> _editar() async {
     final ctrl = TextEditingController(text: widget.usuario?.notaDe(widget.cancionId) ?? '');
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: Rad.rXl),
-        title: Text('Mi nota personal', style: AppType.h3.copyWith(color: AppColors.granate)),
-        content: AppInput(
-          controller: ctrl,
-          hint: 'Ej: esta la toco con la 6 tapada...',
-          maxLines: 4,
+    try {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (dialogCtx) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: Rad.rXl),
+          title: Text('Mi nota personal', style: AppType.h3.copyWith(color: AppColors.granate)),
+          content: AppInput(
+            controller: ctrl,
+            hint: 'Ej: esta la toco con la 6 tapada...',
+            maxLines: 4,
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogCtx, false), child: const Text('Cancelar')),
+            TextButton(onPressed: () => Navigator.pop(dialogCtx, true), child: const Text('Guardar')),
+          ],
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Guardar')),
-        ],
-      ),
-    );
-    if (ok == true) {
-      await UsuarioService().guardarNota(widget.cancionId, ctrl.text);
+      );
+      if (ok == true) {
+        await UsuarioService().guardarNota(widget.cancionId, ctrl.text);
+      }
+    } finally {
+      ctrl.dispose();
     }
   }
 

@@ -41,12 +41,12 @@ class _EventosScreenState extends State<EventosScreen> {
   void _eliminar(Evento e) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (dialogCtx) => AlertDialog(
         title: const Text('Eliminar evento'),
         content: Text('¿Eliminar "${e.titulo}"?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
-          TextButton(onPressed: () => Navigator.pop(context, true), style: TextButton.styleFrom(foregroundColor: Colors.red), child: const Text('Eliminar')),
+          TextButton(onPressed: () => Navigator.pop(dialogCtx, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(dialogCtx, true), style: TextButton.styleFrom(foregroundColor: Colors.red), child: const Text('Eliminar')),
         ],
       ),
     );
@@ -55,18 +55,25 @@ class _EventosScreenState extends State<EventosScreen> {
 
   Future<void> _editarNota(Evento e) async {
     final ctrl = TextEditingController(text: _usuario?.notaEvento(e.id) ?? '');
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('Nota personal'),
-        content: TextField(controller: ctrl, maxLines: 3),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Guardar')),
-        ],
-      ),
-    );
-    if (ok == true) { await UsuarioService().guardarNotaEvento(e.id, ctrl.text); _init(); }
+    try {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (dialogCtx) => AlertDialog(
+          title: const Text('Nota personal'),
+          content: TextField(controller: ctrl, maxLines: 3),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogCtx, false), child: const Text('Cancelar')),
+            TextButton(onPressed: () => Navigator.pop(dialogCtx, true), child: const Text('Guardar')),
+          ],
+        ),
+      );
+      if (ok == true) {
+        await UsuarioService().guardarNotaEvento(e.id, ctrl.text);
+        if (mounted) _init();
+      }
+    } finally {
+      ctrl.dispose();
+    }
   }
 
   @override

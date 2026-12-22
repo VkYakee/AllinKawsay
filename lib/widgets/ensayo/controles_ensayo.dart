@@ -62,7 +62,16 @@ class ControlesEnsayo extends StatelessWidget {
                         trackHeight: 3,
                         thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
                       ),
-                      child: Slider(value: posMs.clamp(0, totalMs), max: totalMs > 0 ? totalMs : 1, onChanged: onSeek),
+                      child: Builder(
+                        builder: (_) {
+                          final safeMax = totalMs > 0 ? totalMs : 1.0;
+                          return Slider(
+                            value: posMs.clamp(0.0, safeMax).toDouble(),
+                            max: safeMax,
+                            onChanged: totalMs > 0 ? onSeek : null,
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ],

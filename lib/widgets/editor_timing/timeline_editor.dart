@@ -70,7 +70,9 @@ class _TimelineEditorState extends State<TimelineEditor> {
   @override
   void didUpdateWidget(covariant TimelineEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _autoScrollPlayhead();
+    if (oldWidget.posicion != widget.posicion) {
+      _autoScrollPlayhead();
+    }
   }
 
   @override
@@ -135,7 +137,8 @@ class _TimelineEditorState extends State<TimelineEditor> {
               onHorizontalDragStart: _onScrubStart,
               onHorizontalDragUpdate: _onScrubUpdate,
               onTapDown: (details) {
-                widget.onSeek(_pxToTime(details.localPosition.dx + _scroll.offset));
+                final scrollOffset = _scroll.hasClients ? _scroll.offset : 0.0;
+                widget.onSeek(_pxToTime(details.localPosition.dx + scrollOffset));
               },
               child: CustomPaint(
                 painter: _ReglaPainter(
@@ -422,12 +425,12 @@ class _TimelineEditorState extends State<TimelineEditor> {
                       },
                       onUpdate: (details) {
                         _clipDragDeltaPx += details.delta.dx;
+                        final totalMs = widget.duracionTotal.inMilliseconds;
+                        final minFin = _clipStart.inMilliseconds + 1;
+                        final maxFin = math.max(minFin, totalMs);
                         final finMs = (_clipEnd.inMilliseconds +
                                 _clipDragDelta().inMilliseconds)
-                            .clamp(
-                              _clipStart.inMilliseconds + 1,
-                              widget.duracionTotal.inMilliseconds,
-                            )
+                            .clamp(minFin, maxFin)
                             .toInt();
                         widget.onActualizarLetra(
                           letra.copyWith(fin: Duration(milliseconds: finMs)),
@@ -557,12 +560,12 @@ class _TimelineEditorState extends State<TimelineEditor> {
                       },
                       onUpdate: (details) {
                         _clipDragDeltaPx += details.delta.dx;
+                        final totalMs = widget.duracionTotal.inMilliseconds;
+                        final minFin = _clipStart.inMilliseconds + 1;
+                        final maxFin = math.max(minFin, totalMs);
                         final finMs = (_clipEnd.inMilliseconds +
                                 _clipDragDelta().inMilliseconds)
-                            .clamp(
-                              _clipStart.inMilliseconds + 1,
-                              widget.duracionTotal.inMilliseconds,
-                            )
+                            .clamp(minFin, maxFin)
                             .toInt();
                         widget.onActualizarZampona(
                           nota.copyWith(fin: Duration(milliseconds: finMs)),
