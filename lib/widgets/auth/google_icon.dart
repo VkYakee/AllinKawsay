@@ -1,52 +1,54 @@
-// lib/widgets/auth/google_icon.dart
 import 'package:flutter/material.dart';
 
+/// Logotipo G multicolor de Google, dibujado en vector para conservar
+/// sus proporciones y nitidez a cualquier tamaño.
 class GoogleIcon extends StatelessWidget {
   final double size;
   const GoogleIcon({super.key, this.size = 24});
 
   @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          // Fondo blanco por si el botón se ve oscuro
-          Container(
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white,
-            ),
-          ),
-          // La letra G con el gradiente de Google
-          ShaderMask(
-            blendMode: BlendMode.srcIn,
-            shaderCallback: (bounds) => const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color(0xFF4285F4), // Azul
-                Color(0xFFEA4335), // Rojo
-                Color(0xFFFBBC05), // Amarillo
-                Color(0xFF34A853), // Verde
-              ],
-              stops: [0.2, 0.5, 0.75, 1.0],
-            ).createShader(bounds),
-            child: Text(
-              'G',
-              style: TextStyle(
-                fontSize: size * 0.85,
-                fontWeight: FontWeight.w900,
-                fontFamily: 'Roboto', // La fuente por defecto de Android
-                color: Colors.white,
-                height: 1.0,
-              ),
-            ),
-          ),
-        ],
-      ),
+  Widget build(BuildContext context) => SizedBox(
+        width: size,
+        height: size,
+        child: CustomPaint(painter: _GoogleMarkPainter()),
+      );
+}
+
+class _GoogleMarkPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.shortestSide * .39;
+    final stroke = size.shortestSide * .19;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.butt;
+
+    // Segmentos del símbolo oficial, dejando abierta la zona derecha.
+    paint.color = const Color(0xFF4285F4);
+    canvas.drawArc(rect, -0.48, 1.02, false, paint);
+    paint.color = const Color(0xFF34A853);
+    canvas.drawArc(rect, 0.55, 1.35, false, paint);
+    paint.color = const Color(0xFFFBBC05);
+    canvas.drawArc(rect, 1.90, 1.18, false, paint);
+    paint.color = const Color(0xFFEA4335);
+    canvas.drawArc(rect, 3.08, 2.72, false, paint);
+
+    // Barra horizontal azul característica de la G.
+    paint
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.butt
+      ..color = const Color(0xFF4285F4)
+      ..strokeWidth = stroke;
+    canvas.drawLine(
+      Offset(center.dx + radius * .08, center.dy),
+      Offset(center.dx + radius * 1.02, center.dy),
+      paint,
     );
   }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
