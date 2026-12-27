@@ -195,6 +195,7 @@ class MiniPlayer extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
               ),
             ),
           ),
