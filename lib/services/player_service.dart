@@ -57,6 +57,7 @@ class PlayerService {
     _cola = List<Cancion>.unmodifiable(canciones);
     final id = actual?.id ?? _cancionId;
     _indiceCola = id == null ? -1 : _cola.indexWhere((c) => c.id == id);
+    _notificar();
   }
 
   Future<void> siguiente() async {

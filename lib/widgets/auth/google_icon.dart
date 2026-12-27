@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
-/// Símbolo multicolor de Google dibujado en vector.
+/// Símbolo multicolor de Google.
 class GoogleIcon extends StatelessWidget {
   final double size;
   const GoogleIcon({super.key, this.size = 24});
@@ -24,36 +24,36 @@ class _GoogleMarkPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final side = size.shortestSide;
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = side * 0.39;
-    final stroke = side * 0.18;
+    final radius = side * 0.38;
+    final stroke = side * 0.19;
     final rect = Rect.fromCircle(center: center, radius: radius);
+    const gap = 0.08;
 
     final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.butt
       ..isAntiAlias = true;
 
-    // Cuatro segmentos separados y proporcionados alrededor de la G.
     void arc(Color color, double start, double end) {
       paint.color = color;
+      paint
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..strokeCap = StrokeCap.butt;
       canvas.drawArc(rect, start, end - start, false, paint);
     }
 
-    arc(_blue, -math.pi / 2 - 0.10, -0.48);
-    arc(_green, 0.48, math.pi / 2 + 0.10);
-    arc(_yellow, math.pi / 2 + 0.16, math.pi - 0.10);
-    arc(_red, math.pi + 0.10, math.pi * 1.5 - 0.16);
+    arc(_blue, -math.pi / 2 + gap, -gap);
+    arc(_green, gap, math.pi / 2 - gap);
+    arc(_yellow, math.pi / 2 + gap, math.pi - gap);
+    arc(_red, math.pi + gap, math.pi * 1.5 - gap);
 
-    // Brazo horizontal azul de la G.
     paint
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.butt
       ..color = _blue
       ..strokeWidth = stroke;
     canvas.drawLine(
-      Offset(center.dx, center.dy),
-      Offset(center.dx + radius + stroke * 0.35, center.dy),
+      Offset(center.dx + radius * 0.05, center.dy),
+      Offset(center.dx + radius + stroke * 0.45, center.dy),
       paint,
     );
   }

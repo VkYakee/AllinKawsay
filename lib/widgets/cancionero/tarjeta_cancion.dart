@@ -58,30 +58,15 @@ class TarjetaCancion extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${cancion.tipo == 'original' ? 'Original' : 'Adaptación'}${cancion.autor.isNotEmpty ? ' · ${cancion.autor}' : ''}',
+                    [
+                      cancion.tipo == 'original' ? 'Original' : 'Adaptación',
+                      if (cancion.agrupacionInterprete.isNotEmpty)
+                        cancion.agrupacionInterprete,
+                      if (cancion.autor.isNotEmpty) cancion.autor,
+                    ].join(' · '),
                     style: AppType.captionXs.copyWith(color: onSurface.withOpacity(0.55)),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                  ),
-                  if (cancion.agrupacionInterprete.isNotEmpty) ...[
-                    const SizedBox(height: 2),
-                    Text('Interpretado por: ${cancion.agrupacionInterprete}', style: AppType.captionXs.copyWith(color: onSurface.withOpacity(0.62)), maxLines: 1, overflow: TextOverflow.ellipsis),
-                  ],
-                  const SizedBox(height: Sp.sm),
-                  Wrap(
-                    spacing: 4,
-                    runSpacing: 4,
-                    children: [
-                      if (cancion.audioUrl.isEmpty) ...[
-                        const AppBadge(label: 'Sin Audio Aún', icon: Icons.music_off, variant: AppBadgeVariant.neutral),
-                        const SizedBox(width: 4),
-                      ],
-                      if (cancion.tieneNumerofonia) ...[
-                        const AppBadge(label: 'Partitura', icon: Icons.grid_on, variant: AppBadgeVariant.gold),
-                        const SizedBox(width: 4),
-                      ],
-                      AppBadge(label: '${cancion.reproducciones}', icon: Icons.play_arrow_rounded, variant: AppBadgeVariant.neutral),
-                    ],
                   ),
                 ],
               ),

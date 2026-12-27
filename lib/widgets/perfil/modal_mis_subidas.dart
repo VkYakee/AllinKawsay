@@ -93,7 +93,8 @@ class ModalMisSubidas {
                                             MaterialPageRoute(
                                               builder: (_) =>
                                                   CancionDetalleScreen(
-                                                      cancion: c),
+                                                      cancion: c,
+                                                      cola: misCanciones),
                                             ),
                                           );
                                         },

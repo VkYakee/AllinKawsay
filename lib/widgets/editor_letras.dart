@@ -96,8 +96,14 @@ class _CardLetraState extends State<_CardLetra> {
                 child: TextFormField(
                   controller: _tituloCtrl,
                   onChanged: (v) { widget.letra.titulo = v; widget.onCambio(); },
+                  textAlignVertical: TextAlignVertical.center,
                   style: AppType.subtitle.copyWith(color: AppColors.granate),
-                  decoration: InputDecoration(hintText: 'LETRA ${widget.indice + 1} (título)', border: InputBorder.none, isDense: true),
+                  decoration: InputDecoration(
+                    hintText: 'LETRA ${widget.indice + 1} (título)',
+                    border: InputBorder.none,
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(vertical: Sp.sm),
+                  ),
                 ),
               ),
               if (widget.onEliminar != null) IconButton(icon: const Icon(Icons.delete_outline, color: Colors.red, size: 20), onPressed: widget.onEliminar),

@@ -75,6 +75,7 @@ class AppInput extends StatelessWidget {
           textCapitalization: textCapitalization,
           textInputAction: textInputAction,
           onFieldSubmitted: onFieldSubmitted,
+          textAlignVertical: TextAlignVertical.center,
           style: AppType.body.copyWith(color: onSurface),
           decoration: InputDecoration(
             labelText: label,
@@ -84,7 +85,7 @@ class AppInput extends StatelessWidget {
             counterText: '',
             filled: true,
             fillColor: isDark ? Colors.white.withOpacity(0.05) : Colors.white.withOpacity(0.6),
-            contentPadding: const EdgeInsets.symmetric(horizontal: Sp.lg, vertical: Sp.lg),
+            contentPadding: const EdgeInsets.symmetric(horizontal: Sp.lg, vertical: Sp.xl),
             labelStyle: const TextStyle(color: AppColors.granate),
             floatingLabelStyle: const TextStyle(color: AppColors.granate, fontWeight: FontWeight.bold),
             hintStyle: TextStyle(color: onSurface.withOpacity(0.4)),

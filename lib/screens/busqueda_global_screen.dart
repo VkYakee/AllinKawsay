@@ -142,7 +142,7 @@ class _BusquedaGlobalScreenState extends State<BusquedaGlobalScreen> {
                 icon: Icons.music_note,
                 title: item.titulo,
                 subtitle: '${item.ritmo} · ${item.autor}',
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => CancionDetalleScreen(cancion: item))),
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => CancionDetalleScreen(cancion: item, cola: c))),
               )),
           const SizedBox(height: Sp.lg),
         ],

@@ -16,7 +16,8 @@ class UltimasCanciones extends StatelessWidget {
       stream: CancionService().listar(),
       builder: (context, snap) {
         if (!snap.hasData) return const SkeletonCard(height: 80);
-        final lista = (snap.data ?? []).take(3).toList();
+        final canciones = snap.data ?? [];
+        final lista = canciones.take(3).toList();
         if (lista.isEmpty) return const EmptyMini(icon: Icons.library_music, text: 'Sin canciones');
 
         return Column(
@@ -26,7 +27,7 @@ class UltimasCanciones extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: Sp.lg, vertical: Sp.xs),
                 child: AppCard(
                   padding: const EdgeInsets.all(Sp.md),
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => CancionDetalleScreen(cancion: c))),
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => CancionDetalleScreen(cancion: c, cola: canciones))),
                   child: Row(
                     children: [
                       Container(
