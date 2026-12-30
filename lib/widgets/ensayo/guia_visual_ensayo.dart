@@ -115,10 +115,10 @@ class _CarrilesEnsayoPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const ventanaMs = 10000.0;
-    final inicio = math.max(0.0, posicionMs - 2000.0);
-    final fin = math.min(duracionMs.toDouble(), inicio + ventanaMs);
-    final rango = math.max(1.0, fin - inicio);
-    final cursorX = ((posicionMs - inicio) / rango * size.width).clamp(0.0, size.width);
+    final inicio = math.max(0.0, posicionMs - 2000.0).toDouble();
+    final fin = math.min(duracionMs.toDouble(), inicio + ventanaMs).toDouble();
+    final rango = math.max(1.0, fin - inicio).toDouble();
+    final cursorX = ((posicionMs - inicio) / rango * size.width).clamp(0.0, size.width).toDouble();
     final fondo = Paint()..color = Colors.white.withOpacity(0.10);
     final tablaPaint = Paint()..color = const Color(0xFFE76B9B);
     final zamponaPaint = Paint()..color = const Color(0xFF63B9E8);
@@ -132,10 +132,10 @@ class _CarrilesEnsayoPainter extends CustomPainter {
       final a = item.inicio.inMilliseconds.toDouble();
       final b = item.fin.inMilliseconds.toDouble();
       if (b < inicio || a > fin) continue;
-      final x = ((a - inicio) / rango * size.width).clamp(0.0, size.width);
-      final right = ((b - inicio) / rango * size.width).clamp(0.0, size.width);
+      final x = ((a - inicio) / rango * size.width).clamp(0.0, size.width).toDouble();
+      final right = ((b - inicio) / rango * size.width).clamp(0.0, size.width).toDouble();
       final rect = Rect.fromLTRB(x, size.height * 0.30 - 5,
-          math.max(x + 3, right), size.height * 0.30 + 5);
+          math.max(x + 3, right).toDouble(), size.height * 0.30 + 5);
       canvas.drawRRect(RRect.fromRectAndRadius(rect, const Radius.circular(3)), tablaPaint);
     }
     for (final item in zampona) {
