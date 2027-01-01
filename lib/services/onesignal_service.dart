@@ -71,6 +71,23 @@ class OneSignalService {
     }
   }
 
+  /// Envía una notificación push únicamente al UID vinculado en OneSignal.login.
+  static Future<bool> enviarAUsuario({required String uid, required String titulo, required String mensaje, Map<String, dynamic>? datos}) async {
+    if (!estaConfigurado || uid.trim().isEmpty) return false;
+    final restKey = await _leerRestApiKey();
+    if (restKey == null) return false;
+    try {
+      final body = {'app_id': _appId, 'include_external_user_ids': [uid], 'headings': {'en': titulo, 'es': titulo}, 'contents': {'en': mensaje, 'es': mensaje}, 'priority': 10, 'android_sound': 'default', 'small_icon': 'ic_stat_notify', 'large_icon': 'ic_notify_large', if (datos != null) 'data': datos};
+      final response = await http.post(Uri.parse(_apiUrl), headers: {'Content-Type': 'application/json; charset=utf-8', 'Authorization': 'Basic ' + restKey}, body: jsonEncode(body));
+      final ok = response.statusCode == 200 || response.statusCode == 201;
+      if (!ok) debugPrint('OneSignal targeted response ' + response.statusCode.toString() + ': ' + response.body);
+      return ok;
+    } catch (e) {
+      debugPrint('OneSignal targeted notification error: ' + e.toString());
+      return false;
+    }
+  }
+
   /// Envía una notificación push a TODOS los usuarios registrados.
   static Future<bool> enviarATodos({
     required String titulo,
