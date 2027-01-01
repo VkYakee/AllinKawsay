@@ -20,6 +20,7 @@ import '../services/zampona_service.dart';
 import '../theme/colors.dart';
 import '../widgets/visor_numerofonia.dart';
 import '../widgets/ensayo/controles_ensayo.dart';
+import '../widgets/ensayo/guia_visual_ensayo.dart';
 import '../widgets/zampona/tool_scaffold.dart';
 import '../widgets/zampona/zampona_widget.dart';
 
@@ -581,11 +582,12 @@ class _ModoEnsayoScreenState extends State<ModoEnsayoScreen> {
                     color: AppColors.dorado.withOpacity(0.25),
                   ),
                 ),
-                child: ZamponaWidget(
-                  brillando: {
-                    ..._notasManual,
-                    if (_notaSonando != null) _notaSonando!,
-                  },
+                child: GuiaVisualEnsayo(
+                  zampona: _timing.zampona,
+                  tabla: _timing.tabla,
+                  posicion: _pos,
+                  duracion: _duracion ?? Duration.zero,
+                  notaActiva: _notaSonando,
                   onTapNota: _tocarNotaManual,
                 ),
               ),
