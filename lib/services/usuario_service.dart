@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../models/usuario.dart';
 import 'actividad_service.dart';
+import 'onesignal_service.dart';
 
 class UsuarioService {
   final _db = FirebaseFirestore.instance;
