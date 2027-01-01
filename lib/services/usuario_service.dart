@@ -62,18 +62,61 @@ class UsuarioService {
   }
 
   Future<void> cambiarRol(String uid, String nuevoRol) async {
-    await _db.collection('usuarios').doc(uid).update({'rol': nuevoRol});
+    final ref = _db.collection('usuarios').doc(uid);
     String nombre = uid;
-    try {
-      final doc = await _db.collection('usuarios').doc(uid).get();
-      if (doc.exists) {
-        nombre = (doc.data()?['nombre'] ?? uid).toString();
-      }
-    } catch (_) {}
+    String rolAnterior = 'publico';
+    await _db.runTransaction((tx) async {
+      final snap = await tx.get(ref);
+      if (!snap.exists) throw StateError('El usuario ya no existe.');
+      final data = snap.data() ?? <String, dynamic>{};
+      rolAnterior = (data['rol'] ?? 'publico').toString();
+      nombre = (data['nombre'] ?? uid).toString();
+      if (rolAnterior == nuevoRol) return;
+      const rangos = {'publico': 0, 'miembro': 1, 'admin': 2, 'dev': 3};
+      final promocion = (rangos[nuevoRol] ?? -1) > (rangos[rolAnterior] ?? -1);
+      tx.update(ref, {
+        'rol': nuevoRol,
+        if (promocion) 'avisoCambioRol': {
+          'id': DateTime.now().microsecondsSinceEpoch.toString(),
+          'rolAnterior': rolAnterior,
+          'rolNuevo': nuevoRol,
+          'visto': false,
+          'fecha': FieldValue.serverTimestamp(),
+        },
+      });
+    });
+    if (rolAnterior == nuevoRol) return;
+    const rangos = {'publico': 0, 'miembro': 1, 'admin': 2, 'dev': 3};
+    final promocion = (rangos[nuevoRol] ?? -1) > (rangos[rolAnterior] ?? -1);
+    if (promocion) {
+      await OneSignalService.enviarAUsuario(
+        uid: uid,
+        titulo: '¡Tu rol ha subido en ALLIN KAWSAY!',
+        mensaje: 'Ahora eres ${_nombreRol(nuevoRol)}. Abre la aplicación para conocer tus nuevas herramientas.',
+        datos: {'tipo': 'ascenso_rol', 'rol': nuevoRol},
+      );
+    }
     ActividadService.registrar(
       'cambiar_rol',
       'Cambió el rol de "$nombre" a ${nuevoRol.toUpperCase()}',
     );
+  }
+
+  static String _nombreRol(String rol) {
+    switch (rol) {
+      case 'miembro': return 'MIEMBRO OFICIAL';
+      case 'admin': return 'ADMINISTRADOR';
+      case 'dev': return 'DESARROLLADOR';
+      default: return 'PÚBLICO';
+    }
+  }
+
+  Future<void> marcarAvisoRolVisto(String id) async {
+    final uid = miUid();
+    if (uid == null) return;
+    await _db.collection('usuarios').doc(uid).update({
+      'avisoCambioRol.visto': true,
+    });
   }
 
   Future<void> actualizarFotoPerfil(String uid, String fotoUrl) {
