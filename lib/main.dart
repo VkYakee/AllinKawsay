@@ -17,6 +17,7 @@ import 'screens/verificacion_pendiente_screen.dart';
 import 'theme/colors.dart';
 import 'theme/theme_provider.dart';
 import 'widgets/dialogo_actualizacion.dart';
+import 'widgets/aviso_ascenso_rol.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -368,10 +369,12 @@ class _AuthGateState extends State<_AuthGate> {
                     _chequearActualizacion();
                   });
 
-                  return HomeScreen(
-                    nombreUsuario: authUser.displayName ??
-                        authUser.email?.split('@').first ??
-                        'Usuario',
+                  return AvisoAscensoRol(
+                    child: HomeScreen(
+                      nombreUsuario: authUser.displayName ??
+                          authUser.email?.split('@').first ??
+                          'Usuario',
+                    ),
                   );
                 },
               );
